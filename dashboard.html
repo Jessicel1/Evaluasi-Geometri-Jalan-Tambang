@@ -30,12 +30,32 @@ svg[role=img]{width:100%;height:auto;display:block}svg[role=img] text{fill:var(-
 [hidden]{display:none!important}
 .head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
 label input[type=date]{min-height:33px}
+
+body{background:radial-gradient(900px 500px at 0% 0%,#ffd9a0 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#b9d4ff 0,transparent 60%),radial-gradient(900px 700px at 50% 100%,#b6ecd8 0,transparent 65%),#f4f1fb;background-attachment:fixed;min-height:100vh}
+:root[data-theme=dark] body{background:radial-gradient(900px 500px at 0% 0%,#4a2a0a 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#162a5c 0,transparent 60%),radial-gradient(900px 700px at 50% 100%,#0b3d33 0,transparent 65%),#0f0e17}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 22px 70px;color:#fff;background:linear-gradient(120deg,#3b1d8f,#b4307a 55%,#e8751a);box-shadow:0 10px 30px #3b1d8f40}
+.hero .mut{color:#fff}.hero h1{font-size:26px;text-shadow:0 2px 8px #0005;position:relative}.hero p{position:relative}.hero .head{position:relative}
+.hero button{background:#ffffff26;border-color:#ffffff66;color:#fff}
+.hero .art{position:absolute;left:0;bottom:0;width:100%;height:70px}
+.card{box-shadow:0 6px 18px #1b145014;border-radius:14px;border-top:4px solid var(--s1)}
+.card:nth-of-type(3n+2){border-top-color:#e8751a}.card:nth-of-type(3n+3){border-top-color:#12998a}
+.card h2{font-size:17px}
+th{background:#2a78d61a}
+nav{background:var(--card);padding:6px;border-radius:999px;box-shadow:0 4px 14px #1b145018;width:fit-content;max-width:100%}
+nav button{border-radius:999px;border-color:transparent}
+nav button[aria-selected=true],button.pri{background:linear-gradient(120deg,#5b3fd6,#c2367c);border-color:transparent;color:#fff}
+@media (max-width:700px){nav{border-radius:14px}}
+.tile{border:0;color:#fff;border-radius:14px;box-shadow:0 8px 18px #1b145026;background:linear-gradient(135deg,#2559c9,#3b1d8f)}
+.tile .mut{color:#fff}.tile b{font-size:28px}
+.tile:nth-child(2){background:linear-gradient(135deg,#a84a08,#8c1f4f)}.tile:nth-child(3){background:linear-gradient(135deg,#0b7a6e,#0d4f73)}
+.tile:nth-child(4){background:linear-gradient(135deg,#7a2fb0,#b4307a)}.tile:nth-child(5){background:linear-gradient(135deg,#a8262f,#7a2fb0)}.tile:nth-child(6){background:linear-gradient(135deg,#3f6b12,#0b6b5c)}
 </style>
 </head>
 <body>
 <main>
-<div class="head"><h1>Evaluasi Geometri Jalan Tambang</h1><button id="theme"></button></div>
+<header class="hero"><div class="head"><h1>🚛 Evaluasi Geometri Jalan Tambang</h1><button id="theme"></button></div>
 <p class="mut">Survey RTK 3 titik per penampang (tepi kiri, tengah, tepi kanan) · Kepmen ESDM 1827 K/30/MEM/2018 dan teori AASHTO</p>
+<svg class="art" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L150 18H300L380 38H560L660 8H820L900 30H1050L1200 12V70H0Z" fill="#ffffff22"/><path d="M0 58L200 44H420L520 60H760L880 40H1200V70H0Z" fill="#2a135a88"/><path d="M0 66C250 40 420 72 650 56S1000 40 1200 58" fill="none" stroke="#ffd34d" stroke-width="3" stroke-dasharray="14 9"/></svg></header>
 <div id="banner" class="card wn" hidden></div>
 <nav id="nav"></nav>
 
@@ -67,10 +87,18 @@ Koordinat harus dalam meter (UTM atau grid lokal), bukan lintang/bujur. Kiri/kan
 </section>
 
 <section id="t-peta" hidden>
-<div class="card"><h2>Peta jalan dari koordinat RTK</h2><p class="mut" id="pmsg" role="status"></p>
+<div class="card"><h2>Peta jalan dari koordinat RTK</h2><div class="grid" style="max-width:520px"><label>Zona UTM<input data-m="zone" type="number" min="1" max="60"></label><label>Belahan bumi<select data-m="hemi"><option value="S">Selatan (S)</option><option value="N">Utara (N)</option></select></label></div>
+<p class="mut">Indonesia berada di zona 46–54. Samakan dengan setting alat RTK; peta dan basemap langsung pindah mengikuti zona.</p><p class="mut" id="pmsg" role="status"></p>
 <div id="map" style="height:520px;border-radius:8px;border:1px solid var(--line);z-index:0"></div>
 <p class="mut">Garis biru = as jalan, garis kuning = tepi. Titik hijau = sesuai, merah = ada yang belum. Klik titik untuk detail STA.</p>
 <div class="row"><button id="kml" hidden>Unduh KML (Google Earth)</button></div></div>
+</section>
+
+<section id="t-lapor" hidden>
+<div class="card"><h2>📥 Unduh laporan Excel lengkap</h2>
+<p>Satu file .xlsx berisi ringkasan, data observasi, hasil pengolahan, grafik, penampang melintang, peta, dan parameter.</p>
+<div class="row"><label>Isi laporan<select id="scope"><option value="all">Semua observasi (Rekap + yang sedang dibuka)</option><option value="one">Hanya yang sedang dibuka</option></select></label></div>
+<div class="row"><button class="pri" id="xlsx" data-dl>⬇ Unduh Excel</button><span id="xmsg" class="mut" role="status"></span></div></div>
 </section>
 
 <section id="t-graf" hidden>
@@ -361,6 +389,129 @@ function kml(){
  dl?.save({filename:'jalan-tambang.kml',data}).catch(()=>{});
 }
 $('#kml').hidden=online;$('#kml').onclick=kml;
+const XL='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+let xlib;
+const loadXL=()=>xlib||=new Promise((ok,no)=>{const j=document.createElement('script');j.src=XL;j.onload=ok;j.onerror=()=>{xlib=null;j.remove();no()};document.head.append(j)});
+function canvas(w,h,title){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#3b1d8f';x.fillRect(0,0,w,44);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.fillText(title,16,29);return[c,x]}
+function path(x,pts,color,w,dash=[]){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle=color;x.lineWidth=w;x.setLineDash(dash);x.stroke();x.setLineDash([])}
+function label(x,t,px,py,align='center',color='#333',font='13px sans-serif'){x.fillStyle=color;x.font=font;x.textAlign=align;x.fillText(t,px,py);x.textAlign='left'}
+// series: {name,color,v[],bar?}
+function chart(title,cats,series,unit){
+ const W=1100,H=420,[c,x]=canvas(W,H,title),all=series.flatMap(s=>s.v).filter(Number.isFinite);
+ if(!all.length){label(x,'Tidak ada data untuk grafik ini',W/2,H/2);return c}
+ const bars=series.some(s=>s.bar);let lo=Math.min(...all),hi=Math.max(...all);if(bars){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+ const pad=(hi-lo||1)*.12;hi+=pad;if(!bars||lo<0)lo-=pad;
+ const n=cats.length,X=i=>80+(i+.5)*(W-100)/n,Y=v=>340-(v-lo)/(hi-lo)*260;
+ for(let k=0;k<=5;k++){const v=lo+(hi-lo)*k/5;path(x,[[75,Y(v)],[W-20,Y(v)]],'#e5e3ee',1);label(x,v.toFixed(1),68,Y(v)+4,'right','#666')}
+ series.forEach(s=>{if(s.bar){const bw=Math.min(46,(W-100)/n*.6);s.v.forEach((v,i)=>{if(!Number.isFinite(v))return;x.fillStyle=s.colors?s.colors[i]:s.color;x.fillRect(X(i)-bw/2,Math.min(Y(v),Y(0)),bw,Math.abs(Y(v)-Y(0)));if(n<=20)label(x,v.toFixed(1),X(i),Math.min(Y(v),Y(0))-5)})}
+  else{const p=s.v.map((v,i)=>Number.isFinite(v)?[X(i),Y(v)]:null).filter(Boolean);path(x,p,s.color,3,s.dash);x.fillStyle=s.color;p.forEach(q=>{x.beginPath();x.arc(...q,4,0,7);x.fill()})}});
+ const step=Math.ceil(n/22);cats.forEach((t,i)=>{if(i%step===0)label(x,t,X(i),362)});
+ let lx=80;series.forEach(s=>{x.fillStyle=s.color;x.fillRect(lx,388,18,10);label(x,s.name,lx+24,398,'left');lx+=50+x.measureText(s.name).width});
+ label(x,unit,16,66,'left','#666');return c;
+}
+function crossGrid(res){
+ const cols=4,cw=275,ch=150,n=res.sec.length,[c,x]=canvas(cols*cw,44+Math.max(1,Math.ceil(n/cols))*ch,'Penampang melintang per STA (skala tegak diperbesar)');
+ res.sec.forEach((s,i)=>{const ox=(i%cols)*cw,oy=44+Math.floor(i/cols)*ch,{L,C,R}=s.r,xs=[0,hd(L,C),hd(L,C)+hd(C,R)],z=[L[2],C[2],R[2]],lo=Math.min(...z),rg=Math.max(Math.max(...z)-lo,.2);
+  const p=xs.map((v,k)=>[ox+30+v/(xs[2]||1)*(cw-60),oy+105-(z[k]-lo)/rg*55]);x.strokeStyle='#ddd';x.strokeRect(ox+5,oy+5,cw-10,ch-10);
+  path(x,p,bad(s)?'#c22f2f':'#12998a',3);p.forEach(q=>{x.fillStyle='#3b1d8f';x.beginPath();x.arc(...q,4,0,7);x.fill()});
+  label(x,`STA ${s.r.sta} (${s.tk?'tikungan':'lurus'})`,ox+cw/2,oy+25,'center','#111','bold 14px sans-serif');label(x,`Lebar ${fx(s.W)} m · kiri ${fx(s.sl,1)}% · kanan ${fx(s.sr,1)}%`,ox+cw/2,oy+132)});
+ return c;
+}
+const tile=(z,tx,ty)=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';const t=setTimeout(()=>ok(null),8000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};
+ i.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`});
+async function mapImage(res,m){
+ const W=1100,H=700,[c,x]=canvas(W,H,'Peta jalan');if(!res.sec.length)return{c,note:'Tidak ada titik lengkap.'};
+ const z0=+m.zone,utm=Number.isInteger(z0)&&z0>=1&&z0<=60&&res.sec.every(s=>[s.r.L,s.r.C,s.r.R].every(p=>p[0]>100000&&p[0]<900000&&p[1]>0&&p[1]<1e7));
+ const Z=17,merc=p=>{const[lat,lon]=utm2ll(p[0],p[1],z0,m.hemi),q=Math.sin(lat*Math.PI/180),S=256*2**Z;return[(lon+180)/360*S,(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*S]};
+ const pr=utm?merc:p=>[p[0],-p[1]];
+ const pts=res.sec.map(s=>({s,L:pr(s.r.L),C:pr(s.r.C),R:pr(s.r.R)})),all=pts.flatMap(p=>[p.L,p.C,p.R]),ax=all.map(p=>p[0]),ay=all.map(p=>p[1]);
+ const cx=(Math.min(...ax)+Math.max(...ax))/2,cy=(Math.min(...ay)+Math.max(...ay))/2;
+ let k=Math.min((W-200)/(Math.max(...ax)-Math.min(...ax)||1),(H-200)/(Math.max(...ay)-Math.min(...ay)||1));if(utm)k=Math.min(k,4);
+ const T=p=>[W/2+(p[0]-cx)*k,(H+44)/2+(p[1]-cy)*k];
+ x.save();x.beginPath();x.rect(0,44,W,H-44);x.clip();x.fillStyle='#e9e6dc';x.fillRect(0,44,W,H-44);
+ let got=0,note;
+ if(utm&&!online){const x0=Math.floor((cx-W/2/k)/256),x1=Math.floor((cx+W/2/k)/256),y0=Math.floor((cy-H/2/k)/256),y1=Math.floor((cy+H/2/k)/256),jobs=[];
+  if((x1-x0+1)*(y1-y0+1)<=64)for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)jobs.push(tile(Z,i,j).then(img=>{if(img){got++;x.drawImage(img,...T([i*256,j*256]),256*k+1,256*k+1)}}));
+  await Promise.all(jobs)}
+ note=got?'Basemap: citra satelit (Tiles © Esri, Maxar, Earthstar Geographics). Citra bisa lebih lama dari kondisi sekarang.':!utm?'Tanpa basemap: koordinat bukan UTM atau zona belum benar.':online?'Tanpa basemap: halaman online tidak diizinkan memuat citra. Gunakan versi file atau Streamlit.':'Tanpa basemap: citra satelit gagal dimuat.';
+ const ln=(key,col,w)=>path(x,pts.map(p=>T(p[key])),col,w);ln('L','#f5c518',4);ln('R','#f5c518',4);ln('C','#2a78d6',4);
+ pts.forEach(p=>{path(x,[T(p.L),T(p.C),T(p.R)],'#777',1);const[px,py]=T(p.C);x.beginPath();x.arc(px,py,7,0,7);x.fillStyle=bad(p.s)?'#d03b3b':'#0ca30c';x.fill();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();
+  x.fillStyle='#fff';x.fillRect(px+9,py-20,x.measureText(p.s.r.sta).width+10,16);label(x,p.s.r.sta,px+13,py-8,'left','#111')});
+ x.restore();x.fillStyle='#fffd';x.fillRect(0,H-26,W,26);label(x,note+(utm?` UTM ${m.zone}${m.hemi}.`:''),10,H-9,'left');
+ return{c,note};
+}
+const thin={style:'thin',color:{argb:'FFD5D2E3'}},fill=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}});
+function banner(ws,text,sub,span){ws.mergeCells(1,1,1,span);const c=ws.getCell(1,1);c.value=text;c.font={bold:true,size:16,color:{argb:'FFFFFFFF'}};c.fill=fill('FF3B1D8F');c.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
+ ws.mergeCells(2,1,2,span);const d=ws.getCell(2,1);d.value=sub;d.font={italic:true,color:{argb:'FF55506B'}};d.fill=fill('FFFDEBD3')}
+function table(ws,title,head,body,color='FFC2367C'){
+ ws.addRow([]);const t=ws.addRow([title]);t.getCell(1).font={bold:true,size:13,color:{argb:color}};
+ const h=ws.addRow(head);h.eachCell(c=>{c.fill=fill(color);c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={wrapText:true,vertical:'middle',horizontal:'center'};c.border={top:thin,bottom:thin,left:thin,right:thin}});h.height=30;
+ (body.length?body:[['Tidak ada data']]).forEach((row,i)=>{const r=ws.addRow(row.map(v=>typeof v==='number'&&!Number.isFinite(v)?null:v??null));
+  r.eachCell({includeEmpty:true},(c,n)=>{if(n>head.length)return;c.border={top:thin,bottom:thin,left:thin,right:thin};c.alignment={horizontal:'center'};if(i%2)c.fill=fill('FFF5F3FB');
+   if(typeof c.value==='number'&&!Number.isInteger(c.value))c.numFmt='0.00';
+   if(c.value==='Sesuai'){c.fill=fill('FFDDF2D8');c.font={bold:true,color:{argb:'FF046004'}}}
+   if(c.value==='Belum'||c.value==='Perlu kajian'){c.fill=fill('FFFBDDDA');c.font={bold:true,color:{argb:'FFA91F1F'}}}})});
+}
+const st=(v,no='Belum')=>v==null?'–':v?'Sesuai':no;
+const widths=(ws,a)=>a.forEach((w,i)=>ws.getColumn(i+1).width=w);
+const setup=ws=>{ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}};
+async function buildWorkbook(items){
+ const wb=new ExcelJS.Workbook(),sum=wb.addWorksheet('Ringkasan',{properties:{tabColor:{argb:'FF3B1D8F'}}}),notes=[];
+ banner(sum,'Laporan Evaluasi Geometri Jalan Tambang',`Kepmen ESDM 1827 K/30/MEM/2018 dan teori AASHTO · dibuat ${tglTeks(today())}`,11);setup(sum);
+ const data=items.map(o=>({o,res:compute(revive(o.rows),o.P)}));
+ const head=['No','Hari/tanggal','Pengamat','Lokasi','STA',...PARAM];
+ const demo=o=>o.isDemo?' (DATA CONTOH)':'';
+ table(sum,'Sesuai Kepmen 1827 (jumlah sesuai dari jumlah dinilai)',head,data.map(({o,res},i)=>[i+1,tglTeks(o.meta.tgl)+demo(o),o.meta.obs||'Belum diisi',o.meta.lok||'–',res.sec.length,...ringkas(res).map(v=>v[0].replace('/',' dari '))]),'FF3B1D8F');
+ table(sum,'Sesuai teori / AASHTO',head,data.map(({o,res},i)=>[i+1,tglTeks(o.meta.tgl)+demo(o),o.meta.obs||'Belum diisi',o.meta.lok||'–',res.sec.length,...ringkas(res).map(v=>v[1].replace('/',' dari '))]),'FF12998A');
+ widths(sum,[6,34,18,20,7,16,18,18,19,16,18]);
+ for(let i=0;i<data.length;i++){
+  const{o,res}=data[i],n=i+1,m=o.meta,P2=o.P,sub=`${m.obs||'Pengamat belum diisi'} · ${tglTeks(m.tgl)} · ${m.lok||'Lokasi belum diisi'}${demo(o)}`;
+  const d=wb.addWorksheet(`${n} Data`,{properties:{tabColor:{argb:'FF2A78D6'}}});banner(d,`Data observasi ${n}`,sub,15);setup(d);
+  table(d,'Koordinat RTK (meter) dan tanggul',['STA','Tipe','Jalur','E kiri','N kiri','Z kiri','E tengah','N tengah','Z tengah','E kanan','N kanan','Z kanan','Tanggul kiri (m)','Tanggul kanan (m)','Sisi luar'],
+   revive(o.rows).map(r=>[r.sta,r.type==='T'?'Tikungan':'Lurus',r.n,...r.L,...r.C,...r.R,r.bl,r.br,{L:'Kiri',R:'Kanan',LR:'Keduanya',N:'Tidak wajib'}[r.side]||'Belum diisi']),'FF2559C9');
+  d.eachRow((row,k)=>{if(k>5)for(let c=4;c<=12;c++)row.getCell(c).numFmt='0.000'});
+  table(d,'Alat angkut dan parameter desain',['Parameter','Nilai'],PL.map(([k,t])=>[t,P2[k]===''?'Otomatis':P2[k]]),'FFA84A08');
+  table(d,'Sistem koordinat',['Zona UTM','Belahan bumi'],[[+m.zone||m.zone,m.hemi]],'FF12998A');
+  widths(d,[34,12,8,13,14,10,13,14,10,13,14,10,14,14,13]);d.views=[{state:'frozen',ySplit:2}];
+  const h=wb.addWorksheet(`${n} Hasil`,{properties:{tabColor:{argb:'FFC2367C'}}});banner(h,`Hasil pengolahan ${n}`,sub,9);setup(h);
+  const curv=res.sec.filter(s=>s.tk),str=res.sec.filter(s=>!s.tk);
+  const wid=(t,l,c)=>table(h,t,['STA','Jalur','Lebar aktual (m)','Min Kepmen (m)','Kepmen','Min AASHTO (m)','AASHTO','Perlu dilebarkan (m)'],l.map(s=>[s.r.sta,s.n,s.W,s.kW??'tidak diatur',st(s.kWok),s.tW,st(s.tWok),Math.max(0,s.tW-s.W,(s.kW||0)-s.W)]),c);
+  wid('Lebar jalan lurus',str,'FF2559C9');wid('Lebar jalan tikungan',curv,'FF3B1D8F');
+  table(h,'Grade per segmen',['Segmen','Jarak datar (m)','Beda tinggi (m)','Grade (%)','Kepmen','Teori'],res.seg.map(s=>[`${s.a} → ${s.b}`,s.d,s.dz,s.gr,st(s.k,'Perlu kajian'),st(s.t)]),'FFA84A08');
+  table(h,'Cross slope (jalan lurus)',['STA','Bentuk','Kiri (%)','Kanan (%)','Dipakai (%)','Kepmen','Teori'],str.map(s=>[s.r.sta,s.shape,s.sl,s.sr,s.cf,st(s.kC),st(s.tC)]),'FF0B7A6E');
+  table(h,'Jari-jari tikungan',['Tikungan','STA','R aktual (m)','R min (m)','Kepmen (tafsiran)','AASHTO'],curv.map(s=>[s.tk,s.r.sta,s.Rr,res.Rmin,st(s.kR),st(s.tR)]),'FF7A2FB0');
+  table(h,'Superelevasi',['STA','Sisi luar','e aktual (%)','e perlu (%)','Beda tinggi perlu (cm)','Cross fall Kepmen','AASHTO'],curv.map(s=>[s.r.sta,s.outer||'–',s.e,s.ereq==null?null:Math.max(0,s.ereq),s.ereq==null?null:Math.max(0,s.ereq)*s.W,st(s.kC),st(s.tE)]),'FFA8262F');
+  table(h,'Tanggul pengaman',['STA','Kiri (m)','Kanan (m)','Minimum (m)','Kepmen'],res.sec.map(s=>[s.r.sta,s.r.bl,s.r.br,s.bermNA?'tidak wajib':res.berm,st(s.bermOk)]),'FF3F6B12');
+  widths(h,[16,16,17,16,20,18,18,20,10]);h.views=[{state:'frozen',ySplit:2}];
+  const g=wb.addWorksheet(`${n} Grafik & Peta`,{properties:{tabColor:{argb:'FFE8751A'}}});banner(g,`Grafik dan peta ${n}`,sub,16);setup(g);
+  for(let c=1;c<=16;c++)g.getColumn(c).width=10;
+  const names=res.sec.map(s=>String(s.r.sta)),segs=res.seg.map(s=>`${s.a}-${s.b}`),map=await mapImage(res,m);notes.push(map.note);
+  const imgs=[map.c,
+   chart('Profil memanjang (elevasi as jalan)',names,[{name:'Elevasi as',color:'#2a78d6',v:res.sec.map(s=>s.r.C[2])}],'m'),
+   chart('Lebar jalan aktual vs minimum',names,[{name:'Aktual',color:'#2a78d6',v:res.sec.map(s=>s.W)},{name:'Min AASHTO',color:'#e8751a',v:res.sec.map(s=>s.tW),dash:[8,5]},{name:'Min Kepmen',color:'#7a2fb0',v:res.sec.map(s=>s.kW??NaN),dash:[2,4]}],'m'),
+   chart('Grade per segmen (nilai mutlak)',segs,[{name:'Grade (merah = lewat 12%)',color:'#12998a',bar:true,colors:res.seg.map(s=>s.k?'#12998a':'#d03b3b'),v:res.seg.map(s=>Math.abs(s.gr))},{name:'Batas Kepmen 12%',color:'#111',dash:[8,5],v:res.seg.map(()=>12)}],'%'),
+   chart('Cross slope (lurus) dan superelevasi (tikungan)',names,[{name:'Cross slope',color:'#2a78d6',bar:true,colors:res.sec.map(s=>s.tk?'#c2367c':'#2a78d6'),v:res.sec.map(s=>s.tk?s.e:s.cf??NaN)},{name:`Minimum ${P2.cmin}% (batang ungu-merah = superelevasi)`,color:'#c2367c',dash:[8,5],v:res.sec.map(()=>P2.cmin)}],'%'),
+   crossGrid(res)];
+  let row=3,no=0;for(const c of imgs){const w=no===0?900:no===5?1000:780,ht=Math.round(c.height*w/c.width);g.addImage(wb.addImage({base64:c.toDataURL('image/png'),extension:'png'}),{tl:{col:0,row},ext:{width:w,height:ht}});row+=Math.ceil(ht/20)+2;if([0,2,4].includes(no++))g.getRow(row).addPageBreak()}
+ }
+ const p=wb.addWorksheet('Rumus');banner(p,'Rumus dan catatan','Cek kembali dengan referensi yang disitasi sebelum dipakai di laporan',2);setup(p);
+ table(p,'Rumus',['Parameter','Rumus'],[['Lebar lurus','L = n·Wt + (n+1)(½·Wt)'],['Lebar tikungan','W = n(U+Fa+Fb+Z) + C ; C = Z = ½(U+Fa+Fb)'],['Grade','Δh / jarak datar × 100%'],['Cross slope','(Z tengah − Z tepi) / jarak datar × 100%'],['R minimum','terbesar dari V²/[127(e maks+f)] dan Wb/sin β'],['Superelevasi perlu','V²/(127R) − f'],['Faktor gesek otomatis','f = −0,00065V + 0,192 (literatur Indonesia)'],['Tanggul minimum','¾ × diameter roda terbesar']],'FF3B1D8F');
+ widths(p,[26,70]);p.eachRow((r,k)=>{if(k>5)r.getCell(2).alignment={horizontal:'left'}});
+ return{wb,notes};
+}
+$('#xlsx').onclick=async()=>{
+ const m=$('#xmsg'),btn=$('#xlsx');
+ const now={id:cur||'draft',...clean()};
+ let items=$('#scope').value==='one'?[now]:[...list];
+ if($('#scope').value==='all'){const i=items.findIndex(o=>o.id===now.id);if(i>=0)items[i]=now;else if(res.sec.length&&(!isDemo||!items.length))items.push(now)}
+ items=items.filter(o=>o.rows.length).sort((a,b)=>a.meta.tgl.localeCompare(b.meta.tgl));
+ if(!items.length){m.textContent='Belum ada data untuk diunduh.';return}
+ btn.disabled=true;m.textContent='Lagi nyusun Excel, grafik, dan peta…';
+ try{await loadXL();const{wb,notes}=await buildWorkbook(items);const buf=await wb.xlsx.writeBuffer();
+  const r=await dl.save({filename:`laporan-geometri-jalan-${today()}.xlsx`,data:new Blob([buf])});
+  m.textContent=`Jadi: ${items.length} observasi.`+(notes.some(n=>n.startsWith('Tanpa'))?' Sebagian peta tanpa citra satelit, lihat keterangan di bawah gambar peta.':'')}
+ catch(e){m.textContent=e?.code==='declined'?'Unduhan dibatalkan.':'Gagal membuat Excel. Cek koneksi internet lalu coba lagi.';console.warn(e)}
+ btn.disabled=false};
 function formulas(){
  const f=(t,r,n)=>`<h3>${t}</h3><p><code>${r}</code></p><p class="mut">${n}</p>`;
  $('#t-rumus').innerHTML=`<div class="card"><h2>Parameter Kepmen 1827 (Lampiran II, jalan tambang)</h2><div class="scroll"><table><tr><th>Parameter</th><th>Ketentuan</th></tr>
@@ -384,7 +535,7 @@ function update(){
  const b=$('#banner');b.hidden=!isDemo&&!res.skipped;
  b.textContent=isDemo?'Sedang menampilkan DATA CONTOH (buatan, bukan hasil ukur). Impor data RTK lo di tools Observasi.':`${res.skipped} STA belum lengkap koordinatnya, tidak ikut dihitung. Segmen di sekitarnya tersambung melompati STA itu.`;
 }
-const TABS=[['input','Observasi'],['hasil','Data'],['rekap','Rekap'],['peta','Peta'],['graf','Grafik'],['rumus','Parameter & rumus']];
+const TABS=[['input','Observasi'],['hasil','Data'],['rekap','Rekap'],['peta','Peta'],['lapor','📥 Unduh Laporan'],['graf','Grafik'],['rumus','Parameter & rumus']];
 $('#nav').innerHTML=TABS.map(([k,t])=>`<button data-t="${k}">${t}</button>`).join('');
 function tab(k){TABS.forEach(([a])=>{$('#t-'+a).hidden=a!==k;$(`[data-t="${a}"]`).setAttribute('aria-selected',a===k)})}
 $('#nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
@@ -399,8 +550,9 @@ const out=(name,a)=>dl?.save({filename:name,data:csv(a)}).catch(()=>{});
 const v=x=>Number.isFinite(x)?x:'';
 $('#exd').onclick=()=>out('data-survey-jalan.csv',[['STA','Tipe','Jalur','E_kiri','N_kiri','Z_kiri','E_tengah','N_tengah','Z_tengah','E_kanan','N_kanan','Z_kanan','BermKiri','BermKanan','SisiBerm'],...rows.map(r=>[r.sta,r.type,r.n,...[...r.L,...r.C,...r.R].map(v),v(r.bl),v(r.br),r.side])]);
 $('#exr').onclick=()=>{const a=ident();document.querySelectorAll('#results .card').forEach(c=>{a.push([c.querySelector('h2').textContent]);c.querySelectorAll('tr').forEach(tr=>a.push([...tr.children].map(td=>td.textContent)));a.push([])});out('hasil-evaluasi-jalan.csv',a)};
+let zt;
 const fillM=()=>document.querySelectorAll('[data-m]').forEach(i=>i.value=meta[i.dataset.m]);
-document.querySelectorAll('[data-m]').forEach(i=>i.oninput=()=>{meta[i.dataset.m]=i.value;touch();update()});
+document.querySelectorAll('[data-m]').forEach(i=>i.oninput=()=>{meta[i.dataset.m]=i.value;document.querySelectorAll(`[data-m="${i.dataset.m}"]`).forEach(o=>{if(o!==i)o.value=i.value});touch();update();if(!$('#t-peta').hidden){clearTimeout(zt);zt=setTimeout(showMap,400)}});
 function arm(b){if(b.dataset.armed)return true;const t=b.textContent;b.dataset.armed=1;b.textContent='Klik lagi';setTimeout(()=>{delete b.dataset.armed;b.textContent=t},3000);return false}
 const clean=()=>structuredClone({meta,P,rows,isDemo});
 function drawRekap(){
