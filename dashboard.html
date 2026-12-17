@@ -74,6 +74,7 @@ nav button[aria-selected=true],button.pri{background:linear-gradient(120deg,#5b3
 Koordinat harus dalam meter (UTM atau grid lokal), bukan lintang/bujur. Kiri/kanan dilihat searah urutan STA.</p>
 <textarea id="paste" aria-label="Tempel data"></textarea>
 <div class="row"><input type="file" id="file" accept=".csv,.txt"><button class="pri" id="imp">Impor</button><button id="clr">Kosongkan data</button><button id="demo">Muat data contoh</button><button id="exd" data-dl>Unduh data (CSV)</button><span id="msg" class="mut"></span></div></div>
+<div class="card" id="susun" hidden></div>
 <div class="card"><h2>3. Tabel penampang</h2>
 <p class="mut">Isi tipe, jumlah jalur, tinggi tanggul (diukur dari permukaan jalan) dan sisi luar yang wajib bertanggul. STA tikungan yang berurutan dianggap satu tikungan.</p>
 <div class="scroll"><table id="edit"></table></div><div class="row"><button class="pri" data-plus="1">＋ Tambah STA</button><button data-plus="5">＋ 5 STA</button><span class="mut" id="jml"></span></div></div>
@@ -260,10 +261,47 @@ $('#edit').onchange=e=>{const{i,k}=e.target.dataset;if(i==null)return;const r=ro
  if(/^[LCR][012]$/.test(k))r[k[0]][+k[1]]=num(v);else if(k==='bl'||k==='br')r[k]=num(v);else if(k==='n')r.n=Math.max(1,Math.round(num(v)||P.n));else r[k]=v;
  touch();update()};
 $('#edit').onclick=e=>{const i=e.target.dataset.del;if(i!=null){rows.splice(+i,1);drawEdit();touch();update()}};
+// daftar titik tanpa kode KI/TG/KA: pengguna yang menentukan posisinya
+function titikPolos(text){
+ const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return[];
+ const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
+ const c=lines.map(l=>l.split(sep).map(v=>v.trim()));
+ if(c.some(r=>r.length>6))return[];
+ return c.map(r=>({nama:r[0],p:[num(r[1]),num(r[2]),num(r[3])]})).filter(t=>has(t.p));
+}
+let polos=[];
+const POLA={'KI,TG,KA':'Kiri → Tengah → Kanan','KA,TG,KI':'Kanan → Tengah → Kiri','TG,KI,KA':'Tengah → Kiri → Kanan'};
+const isiPola=k=>{const o=k.split(',');polos.forEach((t,i)=>{t.sta=String(Math.floor(i/3)+1);t.pos=o[i%3]})};
+function drawSusun(){
+ const el=$('#susun');el.hidden=!polos.length;if(!polos.length){el.innerHTML='';return}
+ el.innerHTML=`<h2>Tentukan posisi tiap titik (${polos.length} titik)</h2><p class="mut">Nama titik lo belum berkode KI/TG/KA. Pilih urutan pengukuran, lalu cek dan betulkan STA serta posisi per titik sesuai catatan lapangan. Titik yang tidak dipakai pilih "Abaikan".</p>
+ <div class="row"><label>Urutan pengukuran<select id="pola">${Object.entries(POLA).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><button class="pri" id="pakai">Pakai susunan ini</button><span class="mut" id="susmsg" role="status"></span></div>
+ <div class="scroll" style="max-height:360px;overflow:auto"><table><tr><th>Titik</th><th>Easting</th><th>Northing</th><th>Elevasi</th><th>STA</th><th>Posisi</th></tr>${polos.map((t,i)=>`<tr><td>${esc(t.nama)}</td>${t.p.map(v=>`<td>${v.toFixed(3)}</td>`).join('')}<td><input class="sm" data-j="${i}" data-f="sta" value="${esc(t.sta)}" aria-label="STA titik ${esc(t.nama)}"></td><td><select data-j="${i}" data-f="pos" aria-label="Posisi titik ${esc(t.nama)}">${[['KI','Tepi kiri'],['TG','Tengah'],['KA','Tepi kanan'],['X','Abaikan']].map(([a,b])=>`<option value="${a}"${t.pos===a?' selected':''}>${b}</option>`).join('')}</select></td></tr>`).join('')}</table></div>`;
+ const pola=$('#pola');pola.value=polos.pola||'KI,TG,KA';
+ pola.onchange=()=>{polos.pola=pola.value;isiPola(pola.value);drawSusun()};
+}
+// titik tengah yang tidak berada di antara kedua tepi menandakan posisi tertukar
+const janggal=a=>a.filter(r=>has(r.L)&&has(r.C)&&has(r.R)&&hd(r.L,r.C)+hd(r.C,r.R)>1.15*hd(r.L,r.R)).map(r=>r.sta);
+function pakaiSusun(){
+ const m=new Map(),dobel=new Set();
+ polos.forEach(t=>{if(t.pos==='X')return;const sta=t.sta.trim()||'?';
+  if(!m.has(sta))m.set(sta,{sta,type:'L',n:P.n,side:'',bl:NaN,br:NaN,L:[NaN,NaN,NaN],C:[NaN,NaN,NaN],R:[NaN,NaN,NaN]});
+  const k={KI:'L',TG:'C',KA:'R'}[t.pos];if(has(m.get(sta)[k]))dobel.add(sta);m.get(sta)[k]=t.p});
+ if(dobel.size){$('#susmsg').textContent=`STA ${[...dobel].join(', ')} punya dua titik di posisi yang sama. Betulkan dulu.`;return}
+ if(!m.size){$('#susmsg').textContent='Semua titik diabaikan.';return}
+ rows=[...m.values()];isDemo=false;cur=null;touch();
+ const inc=rows.filter(x=>!(has(x.L)&&has(x.C)&&has(x.R))).length,j=janggal(rows);
+ $('#msg').textContent=`${rows.length} STA dipakai`+(inc?`, ${inc} STA titiknya belum lengkap`:'')+(j.length?`. PERIKSA STA ${j.join(', ')}: titik tengah tidak berada di antara kedua tepi`:'')+'. Cek tipe dan berm di tabel.';
+ polos=[];drawSusun();drawEdit();update();
+}
+$('#susun').addEventListener('change',e=>{const{j,f}=e.target.dataset;if(j!=null)polos[j][f]=e.target.value});
+$('#susun').addEventListener('click',e=>{if(e.target.id==='pakai')pakaiSusun()});
 $('#imp').onclick=()=>{const{rows:r,bad}=parse($('#paste').value,P.n);
+ polos=[];if(!r.length){polos=titikPolos($('#paste').value);if(polos.length){isiPola('KI,TG,KA');drawSusun();$('#msg').textContent=`${polos.length} titik terbaca. Tentukan posisinya di kotak bawah.`;$('#susun').scrollIntoView({behavior:'smooth'});return}}
+ drawSusun();
  if(!r.length){$('#msg').textContent='Tidak ada baris yang terbaca. Cek formatnya.';return}
  rows=r;isDemo=false;cur=null;touch();const inc=r.filter(x=>!(has(x.L)&&has(x.C)&&has(x.R))).length;
- $('#msg').textContent=`${r.length} STA diimpor`+(bad?`, ${bad} baris dilewati`:'')+(inc?`, ${inc} STA titiknya belum lengkap`:'')+'. Cek tipe dan berm di tabel.';drawEdit();update()};
+ $('#msg').textContent=`${r.length} STA diimpor`+(bad?`, ${bad} baris dilewati`:'')+(inc?`, ${inc} STA titiknya belum lengkap`:'')+(janggal(r).length?`. PERIKSA STA ${janggal(r).join(', ')}: titik tengah tidak berada di antara kedua tepi`:'')+'. Cek tipe dan berm di tabel.';drawEdit();update()};
 $('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#paste').value=t)};
 document.querySelectorAll('[data-plus]').forEach(btn=>btn.onclick=()=>{
  for(let i=0;i<+btn.dataset.plus;i++){const m=Math.max(0,...rows.map(r=>parseInt(r.sta,10)||0));rows.push({sta:String(m+1),type:'L',n:P.n,L:[NaN,NaN,NaN],C:[NaN,NaN,NaN],R:[NaN,NaN,NaN],bl:NaN,br:NaN,side:''})}
