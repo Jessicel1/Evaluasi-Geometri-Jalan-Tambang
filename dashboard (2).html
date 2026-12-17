@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evaluasi Geometri Jalan Tambang</title>
+<meta name="claude:search" content="Dashboard evaluasi geometri jalan tambang dari titik survey RTK. Menghitung lebar jalan, grade, cross slope, jari-jari tikungan, superelevasi dan tanggul pengaman, lalu membandingkan dengan Kepmen ESDM 1827 dan teori AASHTO. Haul road geometry checker.">
+<style>
+:root{--bg:#f6f5f2;--card:#fcfcfb;--ink:#0b0b0b;--mut:#62615c;--line:#dddcd6;--s1:#2a78d6;--s2:#8a8983;--ok:#067a06;--no:#c22f2f;--warn:#8a5a00;--okbg:#e4f3e1;--nobg:#fbe5e3;--wbg:#fdf0d5}
+:root{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111110;--card:#1a1a19;--ink:#fff;--mut:#b4b3ab;--line:#35342f;--s1:#3987e5;--s2:#8a8983;--ok:#5fd35f;--no:#ff7b72;--warn:#f0b23c;--okbg:#12300f;--nobg:#3a1715;--wbg:#362a0c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:20px 14px 60px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button[aria-selected=true],button.pri{background:var(--s1);border-color:var(--s1);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}label input{color:var(--ink);font-size:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;white-space:nowrap;vertical-align:top}th{color:var(--mut);font-weight:600}
+td input,td select{padding:2px 4px;font-size:12.5px;width:96px}td input.sm{width:58px}
+.b{display:inline-block;border-radius:5px;padding:0 6px;font-size:12px;font-weight:600}
+.ok{background:var(--okbg);color:var(--ok)}.no{background:var(--nobg);color:var(--no)}.wn{background:var(--wbg);color:var(--warn)}.na{color:var(--mut)}
+.tile b{font-size:24px;display:block}.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{width:100%;min-height:110px;font:12px ui-monospace,monospace}
+svg[role=img]{width:100%;height:auto;display:block}svg[role=img] text{fill:var(--mut);font-size:11px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+[hidden]{display:none!important}
+.head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+label input[type=date]{min-height:33px}
+
+body{background:radial-gradient(900px 500px at 0% 0%,#ffd9a0 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#b9d4ff 0,transparent 60%),radial-gradient(900px 700px at 50% 100%,#b6ecd8 0,transparent 65%),#f4f1fb;background-attachment:fixed;min-height:100vh}
+:root[data-theme=dark] body{background:radial-gradient(900px 500px at 0% 0%,#4a2a0a 0,transparent 60%),radial-gradient(900px 600px at 100% 10%,#162a5c 0,transparent 60%),radial-gradient(900px 700px at 50% 100%,#0b3d33 0,transparent 65%),#0f0e17}
+.hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 22px 70px;color:#fff;background:linear-gradient(120deg,#3b1d8f,#b4307a 55%,#e8751a);box-shadow:0 10px 30px #3b1d8f40}
+.hero .mut{color:#fff}.hero h1{font-size:26px;text-shadow:0 2px 8px #0005;position:relative}.hero p{position:relative}.hero .head{position:relative}
+.hero button{background:#ffffff26;border-color:#ffffff66;color:#fff}
+.hero .art{position:absolute;left:0;bottom:0;width:100%;height:70px}
+.card{box-shadow:0 6px 18px #1b145014;border-radius:14px;border-top:4px solid var(--s1)}
+.card:nth-of-type(3n+2){border-top-color:#e8751a}.card:nth-of-type(3n+3){border-top-color:#12998a}
+.card h2{font-size:17px}
+th{background:#2a78d61a}
+nav{background:var(--card);padding:6px;border-radius:999px;box-shadow:0 4px 14px #1b145018;width:fit-content;max-width:100%}
+nav button{border-radius:999px;border-color:transparent}
+nav button[aria-selected=true],button.pri{background:linear-gradient(120deg,#5b3fd6,#c2367c);border-color:transparent;color:#fff}
+@media (max-width:700px){nav{border-radius:14px}}
+.tile{border:0;color:#fff;border-radius:14px;box-shadow:0 8px 18px #1b145026;background:linear-gradient(135deg,#2559c9,#3b1d8f)}
+.tile .mut{color:#fff}.tile b{font-size:28px}
+.tile:nth-child(2){background:linear-gradient(135deg,#a84a08,#8c1f4f)}.tile:nth-child(3){background:linear-gradient(135deg,#0b7a6e,#0d4f73)}
+.tile:nth-child(4){background:linear-gradient(135deg,#7a2fb0,#b4307a)}.tile:nth-child(5){background:linear-gradient(135deg,#a8262f,#7a2fb0)}.tile:nth-child(6){background:linear-gradient(135deg,#3f6b12,#0b6b5c)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><div class="head"><h1>🚛 Evaluasi Geometri Jalan Tambang</h1><button id="theme"></button></div>
+<p class="mut">Survey RTK 3 titik per penampang (tepi kiri, tengah, tepi kanan) · Kepmen ESDM 1827 K/30/MEM/2018 dan teori AASHTO</p>
+<svg class="art" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40L150 18H300L380 38H560L660 8H820L900 30H1050L1200 12V70H0Z" fill="#ffffff22"/><path d="M0 58L200 44H420L520 60H760L880 40H1200V70H0Z" fill="#2a135a88"/><path d="M0 66C250 40 420 72 650 56S1000 40 1200 58" fill="none" stroke="#ffd34d" stroke-width="3" stroke-dasharray="14 9"/></svg></header>
+<div id="banner" class="card wn" hidden></div>
+<nav id="nav"></nav>
+
+<section id="t-input">
+<div class="card"><h2>Identitas observasi</h2>
+<div class="grid"><label>Nama pengamat<input data-m="obs" autocomplete="name"></label><label>Tanggal observasi<input type="date" data-m="tgl"></label><label>Lokasi / nama jalan<input data-m="lok"></label><label>Zona UTM (untuk peta)<input data-m="zone" type="number" min="1" max="60"></label><label>Belahan bumi<select data-m="hemi"><option value="S">Selatan (S)</option><option value="N">Utara (N)</option></select></label></div>
+<p class="mut" id="hari"></p>
+<div class="row"><button class="pri" id="simpan">Simpan ke Rekap</button><button id="baru">Observasi baru</button><span id="smsg" class="mut" role="status"></span></div></div>
+<div class="card"><h2>1. Alat angkut terbesar dan parameter desain</h2>
+<p class="mut">Angka awal cuma CONTOH. Ganti dengan spesifikasi unit dan kondisi di site lo.</p>
+<div class="grid" id="params"></div></div>
+<div class="card"><h2>2. Impor data RTK</h2>
+<p class="mut">Tempel dari Excel atau pilih file CSV/TXT. Dua format diterima:<br>
+<b>A. Daftar titik</b> (ekspor alat): <code>Nama,Easting,Northing,Elevasi</code> dengan nama <code>1-KI</code>, <code>1-TG</code>, <code>1-KA</code> (angka = nomor STA, urut searah jalan).<br>
+<b>B. Satu baris per STA</b>: <code>STA, Tipe, Jalur, E_kiri, N_kiri, Z_kiri, E_tengah, N_tengah, Z_tengah, E_kanan, N_kanan, Z_kanan, BermKiri, BermKanan, SisiBerm</code><br>
+Koordinat harus dalam meter (UTM atau grid lokal), bukan lintang/bujur. Kiri/kanan dilihat searah urutan STA.</p>
+<textarea id="paste" aria-label="Tempel data"></textarea>
+<div class="row"><input type="file" id="file" accept=".csv,.txt"><button class="pri" id="imp">Impor</button><button id="clr">Kosongkan data</button><button id="demo">Muat data contoh</button><button id="exd" data-dl>Unduh data (CSV)</button><span id="msg" class="mut"></span></div></div>
+<div class="card"><h2>3. Tabel penampang</h2>
+<p class="mut">Isi tipe, jumlah jalur, tinggi tanggul (diukur dari permukaan jalan) dan sisi luar yang wajib bertanggul. STA tikungan yang berurutan dianggap satu tikungan.</p>
+<div class="scroll"><table id="edit"></table></div><div class="row"><button class="pri" data-plus="1">＋ Tambah STA</button><button data-plus="5">＋ 5 STA</button><span class="mut" id="jml"></span></div></div>
+</section>
+
+<section id="t-hasil" hidden><div class="card" id="ident"></div><div class="grid" id="tiles" style="margin-top:12px"></div><div id="results"></div><div class="row"><button id="exr" data-dl class="pri">Unduh hasil (CSV)</button></div></section>
+
+<section id="t-rekap" hidden>
+<div class="card"><h2>Rekap semua observasi</h2><p class="mut">Angka = jumlah yang sesuai / jumlah yang dinilai menurut Kepmen 1827. Tersimpan di browser ini saja, jadi unduh cadangan secara berkala.</p><div class="scroll"><table id="rekap"></table></div>
+<div class="row"><button class="pri" id="rcsv" data-dl>Unduh rekap (CSV)</button><button id="bak" data-dl>Unduh cadangan (JSON)</button><label>Pulihkan dari cadangan<input type="file" id="res-file" accept=".json"></label><span id="rmsg" class="mut" role="status"></span></div></div>
+</section>
+
+<section id="t-peta" hidden>
+<div class="card"><h2>Peta jalan dari koordinat RTK</h2><div class="grid" style="max-width:520px"><label>Zona UTM<input data-m="zone" type="number" min="1" max="60"></label><label>Belahan bumi<select data-m="hemi"><option value="S">Selatan (S)</option><option value="N">Utara (N)</option></select></label></div>
+<p class="mut">Indonesia berada di zona 46–54. Samakan dengan setting alat RTK; peta dan basemap langsung pindah mengikuti zona.</p><p class="mut" id="pmsg" role="status"></p>
+<div id="map" style="height:520px;border-radius:8px;border:1px solid var(--line);z-index:0"></div>
+<p class="mut">Garis biru = as jalan, garis kuning = tepi. Titik hijau = sesuai, merah = ada yang belum. Klik titik untuk detail STA.</p>
+<div class="row"><button id="kml" hidden>Unduh KML (Google Earth)</button></div></div>
+</section>
+
+<section id="t-lapor" hidden>
+<div class="card"><h2>📥 Unduh laporan Excel lengkap</h2>
+<p>Satu file .xlsx berisi ringkasan, data observasi, hasil pengolahan, grafik, penampang melintang, peta, dan parameter.</p>
+<div class="row"><label>Isi laporan<select id="scope"><option value="all">Semua observasi (Rekap + yang sedang dibuka)</option><option value="one">Hanya yang sedang dibuka</option></select></label></div>
+<div class="row"><button class="pri" id="xlsx" data-dl>⬇ Unduh Excel</button><span id="xmsg" class="mut" role="status"></span></div></div>
+</section>
+
+<section id="t-graf" hidden>
+<div class="card"><h2>Denah jalan</h2><div id="plan"></div><p class="mut">Garis biru = as jalan, garis abu = tepi. Titik merah = ada parameter yang belum sesuai.</p></div>
+<div class="card"><h2>Profil memanjang (elevasi as, m)</h2><div id="prof"></div></div>
+<div class="card"><h2>Lebar aktual (biru) vs lebar minimum AASHTO (abu), m</h2><div id="wid"></div></div>
+<div class="card"><h2>Penampang melintang</h2><select id="pick"></select><div id="cross"></div></div>
+</section>
+
+<section id="t-rumus" hidden></section>
+</main>
+<script id="engine">
+const DEF={Wt:5.5,D:2.7,Wb:4.95,beta:33,U:4.3,Ad:1.6,Ab:2.3,alpha:30,V:20,emax:8,fman:'',gT:10,cmin:2,cmax:4,n:2};
+const rad=d=>d*Math.PI/180, hd=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+function fitCircle(pts){ // Kasa least squares, koordinat digeser supaya stabil
+ const n=pts.length;if(n<3)return null;
+ const mx=pts.reduce((s,p)=>s+p[0],0)/n,my=pts.reduce((s,p)=>s+p[1],0)/n;
+ let Suu=0,Svv=0,Suv=0,Suuu=0,Svvv=0,Suvv=0,Svuu=0;
+ for(const p of pts){const u=p[0]-mx,v=p[1]-my;Suu+=u*u;Svv+=v*v;Suv+=u*v;Suuu+=u*u*u;Svvv+=v*v*v;Suvv+=u*v*v;Svuu+=v*u*u}
+ const det=Suu*Svv-Suv*Suv;if(det<=1e-6*(Suu+Svv)**2)return null;
+ const a=(Suuu+Suvv)/2,b=(Svvv+Svuu)/2,uc=(a*Svv-b*Suv)/det,vc=(b*Suu-a*Suv)/det;
+ return{c:[uc+mx,vc+my],R:Math.sqrt(uc*uc+vc*vc+(Suu+Svv)/n)};
+}
+const has=p=>p&&p.every(v=>Number.isFinite(v));
+function compute(rows,P){
+ const f=P.fman===''||P.fman==null?-0.00065*P.V+0.192:+P.fman;
+ const Fa=P.Ad*Math.sin(rad(P.alpha)),Fb=P.Ab*Math.sin(rad(P.alpha)),C=0.5*(P.U+Fa+Fb),Z=C;
+ const Rturn=P.Wb/Math.sin(rad(P.beta)),Rspeed=P.V**2/(127*(P.emax/100+f)),Rmin=Math.max(Rturn,Rspeed);
+ const berm=0.75*P.D;
+ const valid=rows.filter(r=>has(r.L)&&has(r.C)&&has(r.R));
+ const curve=r=>r.type==='T';
+ const sec=valid.map((r,i)=>{
+  const n=r.n||P.n,W=hd(r.L,r.R);
+  const kW=n==1?2*P.Wt:n==2?3.5*P.Wt:null;
+  const tW=curve(r)?n*(P.U+Fa+Fb+Z)+C:n*P.Wt+(n+1)*0.5*P.Wt;
+  const dl=hd(r.L,r.C),dr=hd(r.C,r.R);
+  const sl=(r.C[2]-r.L[2])/dl*100,sr=(r.C[2]-r.R[2])/dr*100; // positif = turun dari tengah ke tepi
+  let shape,cf;
+  if(sl>0&&sr>0){shape='Cembung (double)';cf=Math.min(sl,sr)}
+  else if(sl<0&&sr<0){shape='Cekung';cf=null}
+  else{shape='Satu arah';cf=Math.abs(r.R[2]-r.L[2])/W*100}
+  const o={r,i,n,W,kW,tW,sl,sr,shape,cf,kWok:kW==null?null:W>=kW-0.005,tWok:W>=tW-0.005};
+  if(!curve(r)){o.kC=cf!=null&&cf>=P.cmin-0.005;o.tC=o.kC&&Math.max(Math.abs(sl),Math.abs(sr),shape==='Satu arah'?cf:0)<=P.cmax+0.005}
+  const sides=r.side||'';
+  const need=[];if(sides.includes('L'))need.push(r.bl);if(sides.includes('R'))need.push(r.br);
+  o.bermMin=need.length?Math.min(...need.map(v=>Number.isFinite(v)?v:NaN)):null;
+  o.bermOk=sides==='N'?null:need.length?o.bermMin>=berm-0.005:null;
+  o.bermNA=sides==='N';
+  return o;
+ });
+ // tikungan: kelompok STA tipe T berurutan
+ let g=0;
+ for(let i=0;i<sec.length;i++){
+  if(!curve(sec[i].r))continue;
+  let j=i;while(j+1<sec.length&&curve(sec[j+1].r))j++;
+  g++;const grp=sec.slice(i,j+1);
+  const whole=grp.length>=3?fitCircle(grp.map(s=>s.r.C)):null;
+  grp.forEach((s,k)=>{
+   s.tk=g;const idx=i+k;
+   let fit=whole;
+   if(!fit){const a=Math.max(0,Math.min(idx-1,sec.length-3));fit=fitCircle(sec.slice(a,a+3).map(t=>t.r.C))}
+   if(!fit){s.Rr=null;return}
+   s.Rr=fit.R;
+   const outerR=hd(s.r.R,fit.c)>hd(s.r.L,fit.c);
+   s.outer=outerR?'kanan':'kiri';
+   s.e=((outerR?s.r.R[2]-s.r.L[2]:s.r.L[2]-s.r.R[2])/s.W)*100; // positif = sisi luar lebih tinggi
+   s.ereq=(P.V**2/(127*fit.R)-f)*100;
+   const lo=Math.max(s.ereq,0);
+   s.tR=fit.R>=Rmin-0.005;
+   s.tE=s.e>=lo-0.005&&s.e<=P.emax+0.005;
+   s.kR=P.V**2/(127*fit.R)<=s.e/100+f+1e-9; // Kepmen: mampu menahan gaya pada batas kecepatan
+   s.kC=Math.abs(s.e)>=P.cmin-0.005;
+  });
+  i=j;
+ }
+ const seg=[];
+ for(let i=0;i+1<sec.length;i++){
+  const a=sec[i].r,b=sec[i+1].r,d=hd(a.C,b.C),dz=b.C[2]-a.C[2],gr=d>0?dz/d*100:null;
+  seg.push({a:a.sta,b:b.sta,d,dz,gr,k:gr!=null&&Math.abs(gr)<=12+0.005,t:gr!=null&&Math.abs(gr)<=P.gT+0.005});
+ }
+ return{sec,seg,f,Fa,Fb,C,Z,Rturn,Rspeed,Rmin,berm,skipped:rows.length-valid.length};
+}
+function num(s){s=String(s??'').trim();if(!s)return NaN;if(s.includes(',')&&!s.includes('.'))s=s.replace(',','.');return Number(s)}
+function parse(text,dn){
+ const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return{rows:[],bad:0};
+ const sep=lines[0].includes('\t')?'\t':lines[0].includes(';')?';':',';
+ const cells=lines.map(l=>l.split(sep).map(c=>c.trim()));
+ let bad=0;const map=new Map(),rows=[];
+ const pt=/^(.*?)[\s_-]*(KI|TG|KA|L|C|R)$/i;
+ const isList=cells.some(c=>c.length>=4&&c.length<=6&&pt.test(c[0]));
+ cells.forEach(c=>{
+  if(isList){
+   const m=c[0].match(pt),p=[num(c[1]),num(c[2]),num(c[3])];
+   if(!m||!has(p)){bad++;return}
+   const sta=m[1].replace(/^STA[\s_-]*/i,'')||'?';
+   if(!map.has(sta))map.set(sta,{sta,type:'L',n:dn,side:'',bl:NaN,br:NaN});
+   map.get(sta)[{KI:'L',L:'L',TG:'C',C:'C',KA:'R',R:'R'}[m[2].toUpperCase()]]=p;
+  }else{
+   const L=[3,4,5].map(i=>num(c[i])),C=[6,7,8].map(i=>num(c[i])),R=[9,10,11].map(i=>num(c[i]));
+   if(!has(L)||!has(C)||!has(R)){bad++;return}
+   const s=(c[14]||'').toUpperCase().replace(/KIRI/,'L').replace(/KANAN/,'R');
+   rows.push({sta:c[0],type:/^T/i.test(c[1])?'T':'L',n:num(c[2])||dn,L,C,R,bl:num(c[12]),br:num(c[13]),
+    side:/^(N|TIDAK)/.test(s)?'N':/^(LR|KEDUA)/.test(s)?'LR':s==='L'||s==='R'?s:''});
+  }
+ });
+ return{rows:isList?[...map.values()]:rows,bad};
+}
+function demoRows(){
+ // contoh: lurus, tikungan kiri radius 30 m, lurus
+ const out=[],R=30,E0=500000,N0=9800000;
+ const path=[[0,0,0],[25,0,0],[50,0,0]];
+ [30,60,90].forEach(a=>path.push([50+R*Math.sin(a*Math.PI/180),R-R*Math.cos(a*Math.PI/180),a]));
+ path.push([80,55,90],[80,80,90]);
+ const w=[20,18.6,19.8,26,23.5,25.5,19.6,19.3],z=[100,102,105.4,107.2,109,110.6,112,113.5];
+ path.forEach((p,i)=>{
+  const h=p[2]*Math.PI/180,nx=-Math.sin(h),ny=Math.cos(h),half=w[i]/2,T=i>=3&&i<=5;
+  const zl=T?z[i]-half*[0.05,0.01,0.045][i-3]:z[i]-half*[0.03,0.025,0.012,0,0,0,0.03,0.035][i];
+  const zr=T?z[i]+half*[0.05,0.01,0.045][i-3]:z[i]-half*[0.03,0.022,0.025,0,0,0,0.028,0.03][i];
+  const q=(o,zz)=>[+(E0+p[0]+nx*o).toFixed(3),+(N0+p[1]+ny*o).toFixed(3),+zz.toFixed(3)];
+  out.push({sta:String(i+1),type:T?'T':'L',n:2,L:q(half,zl),C:q(0,z[i]),R:q(-half,zr),
+   bl:T?NaN:2.2,br:[2.2,1.7,2.1,2.3,2.2,1.9,2.1,2.2][i],side:'R'});
+ });
+ return out;
+}
+</script>
+<script>
+const $=s=>document.querySelector(s),KEY='geo-jalan-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fx=(v,d=2)=>v==null||!Number.isFinite(v)?'–':v.toFixed(d);
+let P={...DEF},rows=demoRows(),isDemo=true,res;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){P={...DEF,...s.P};isDemo=s.isDemo;
+ rows=s.rows.map(r=>({...r,bl:r.bl??NaN,br:r.br??NaN,L:r.L.map(v=>v??NaN),C:r.C.map(v=>v??NaN),R:r.R.map(v=>v??NaN)}))}}catch(e){}
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let meta={obs:'',tgl:today(),lok:'',zone:'50',hemi:'S'},cur=null,dirty=false,list=[];
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){meta={...meta,...s.meta};cur=s.cur??null;dirty=!!s.dirty}}catch(e){}
+const LKEY='geo-jalan-rekap-v1';
+try{list=JSON.parse(localStorage.getItem(LKEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({P,rows,isDemo,meta,cur,dirty}))}catch(e){}};
+const saveList=()=>{try{localStorage.setItem(LKEY,JSON.stringify(list));return true}catch(e){return false}};
+const revive=a=>a.map(r=>({...r,bl:r.bl??NaN,br:r.br??NaN,L:r.L.map(v=>v??NaN),C:r.C.map(v=>v??NaN),R:r.R.map(v=>v??NaN)}));
+const tglTeks=t=>{const d=new Date(t+'T00:00:00');return isNaN(d)?'Belum diisi':d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const touch=()=>{dirty=true;$('#smsg').textContent=''};
+const badge=(v,no='Belum')=>v==null?'<span class="na">–</span>':v?'<span class="b ok">✓ Sesuai</span>':`<span class="b no">✕ ${no}</span>`;
+
+const PL=[['Wt','Lebar alat angkut Wt (m)'],['D','Diameter roda terbesar (m)'],['n','Jumlah jalur (default)'],['V','Batas kecepatan V (km/jam)'],['Wb','Jarak sumbu roda Wb (m)'],['beta','Sudut belok roda maks β (°)'],['U','Jarak jejak roda U (m)'],['Ad','Juntai depan, as ke bumper (m)'],['Ab','Juntai belakang (m)'],['alpha','Sudut penyimpangan roda α (°)'],['emax','Superelevasi maks (%)'],['fman','Faktor gesek f (kosong = otomatis)'],['gT','Grade maks teori/desain (%)'],['cmin','Cross slope min (%)'],['cmax','Cross slope maks teori (%)']];
+$('#params').innerHTML=PL.map(([k,t])=>`<label>${t}<input type="number" step="any" data-p="${k}"></label>`).join('');
+const fillP=()=>document.querySelectorAll('[data-p]').forEach(i=>i.value=P[i.dataset.p]);
+$('#params').onchange=e=>{const k=e.target.dataset.p,v=e.target.value;if(k==='fman')P.fman=v===''?'':+v;else if(v!==''&&+v>0)P[k]=+v;fillP();touch();update()};
+
+function drawEdit(){
+ $('#jml').textContent=`${rows.length} STA, tidak ada batas jumlah.`;
+ const co=['L','C','R'],nm={L:'kiri',C:'tengah',R:'kanan'};
+ $('#edit').innerHTML='<tr><th>STA</th><th>Tipe</th><th>Jalur</th>'+co.map(c=>['E','N','Z'].map(a=>`<th>${a} ${nm[c]}</th>`).join('')).join('')+'<th>Berm kiri (m)</th><th>Berm kanan (m)</th><th>Sisi luar</th><th></th></tr>'+
+ rows.map((r,i)=>{const v=x=>Number.isFinite(x)?x:'';const inp=(k,val,c='')=>`<input class="${c}" data-i="${i}" data-k="${k}" value="${esc(val)}" aria-label="${k} baris ${i+1}">`;
+  const sel=(k,opts,cur)=>`<select data-i="${i}" data-k="${k}" aria-label="${k} baris ${i+1}">${opts.map(([a,b])=>`<option value="${a}"${a==cur?' selected':''}>${b}</option>`).join('')}</select>`;
+  return`<tr><td>${inp('sta',r.sta,'sm')}</td><td>${sel('type',[['L','Lurus'],['T','Tikungan']],r.type)}</td><td>${inp('n',r.n,'sm')}</td>${co.map(c=>[0,1,2].map(j=>`<td>${inp(c+j,v(r[c][j]))}</td>`).join('')).join('')}<td>${inp('bl',v(r.bl),'sm')}</td><td>${inp('br',v(r.br),'sm')}</td><td>${sel('side',[['','Belum diisi'],['L','Kiri'],['R','Kanan'],['LR','Keduanya'],['N','Tidak wajib']],r.side)}</td><td><button data-del="${i}" aria-label="Hapus baris ${i+1}">×</button></td></tr>`}).join('');
+}
+$('#edit').onchange=e=>{const{i,k}=e.target.dataset;if(i==null)return;const r=rows[i],v=e.target.value;
+ if(/^[LCR][012]$/.test(k))r[k[0]][+k[1]]=num(v);else if(k==='bl'||k==='br')r[k]=num(v);else if(k==='n')r.n=Math.max(1,Math.round(num(v)||P.n));else r[k]=v;
+ touch();update()};
+$('#edit').onclick=e=>{const i=e.target.dataset.del;if(i!=null){rows.splice(+i,1);drawEdit();touch();update()}};
+$('#imp').onclick=()=>{const{rows:r,bad}=parse($('#paste').value,P.n);
+ if(!r.length){$('#msg').textContent='Tidak ada baris yang terbaca. Cek formatnya.';return}
+ rows=r;isDemo=false;cur=null;touch();const inc=r.filter(x=>!(has(x.L)&&has(x.C)&&has(x.R))).length;
+ $('#msg').textContent=`${r.length} STA diimpor`+(bad?`, ${bad} baris dilewati`:'')+(inc?`, ${inc} STA titiknya belum lengkap`:'')+'. Cek tipe dan berm di tabel.';drawEdit();update()};
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#paste').value=t)};
+document.querySelectorAll('[data-plus]').forEach(btn=>btn.onclick=()=>{
+ for(let i=0;i<+btn.dataset.plus;i++){const m=Math.max(0,...rows.map(r=>parseInt(r.sta,10)||0));rows.push({sta:String(m+1),type:'L',n:P.n,L:[NaN,NaN,NaN],C:[NaN,NaN,NaN],R:[NaN,NaN,NaN],bl:NaN,br:NaN,side:''})}
+ drawEdit();touch();update()});
+let armed=0;$('#clr').onclick=e=>{if(Date.now()-armed>3000){armed=Date.now();e.target.textContent='Klik lagi untuk hapus';setTimeout(()=>e.target.textContent='Kosongkan data',3000);return}rows=[];isDemo=false;cur=null;touch();e.target.textContent='Kosongkan data';drawEdit();update()};
+$('#demo').onclick=()=>{rows=demoRows();isDemo=true;cur=null;dirty=false;drawEdit();update()};
+
+const PARAM=['Lebar jalan','Grade (per segmen)','Cross slope (lurus)','Jari-jari tikungan','Superelevasi','Tanggul pengaman'];
+function ringkas(res){
+ const{sec,seg}=res,c=sec.filter(s=>s.tk),st=sec.filter(s=>!s.tk);
+ const n=l=>{const v=l.filter(x=>x!=null);return v.length?`${v.filter(Boolean).length}/${v.length}`:'–'};
+ return[[sec.map(s=>s.kWok),sec.map(s=>s.tWok)],[seg.map(s=>s.k),seg.map(s=>s.t)],[st.map(s=>s.kC),st.map(s=>s.tC)],[c.map(s=>s.kR),c.map(s=>s.tR)],[c.map(s=>s.kC),c.map(s=>s.tE)],[sec.map(s=>s.bermOk),null]].map(([k,a])=>[n(k),a?n(a):'tidak diatur']);
+}
+function tiles(){$('#tiles').innerHTML=ringkas(res).map(([k,a],i)=>`<div class="tile">${PARAM[i]}<b>${k}</b><span class="mut">sesuai Kepmen · AASHTO/teori: ${a}</span></div>`).join('')}
+function tbl(title,note,head,body){return`<div class="card"><h2>${title}</h2><p class="mut">${note}</p><div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${body.length?body.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}">Belum ada data</td></tr>`}</table></div></div>`}
+function results(){
+ const{sec,seg}=res,S=s=>esc(s.r.sta),curv=sec.filter(s=>s.tk),str=sec.filter(s=>!s.tk);
+ const wid=(t,l)=>tbl(t,'Lebar aktual = jarak horizontal tepi kiri ke tepi kanan.',['STA','Jalur','Aktual (m)','Min Kepmen (m)','Kepmen','Min AASHTO (m)','AASHTO','Perlu dilebarkan (m)'],
+  l.map(s=>[S(s),s.n,fx(s.W),s.kW==null?'tidak diatur':fx(s.kW),badge(s.kWok),fx(s.tW),badge(s.tWok),fx(Math.max(0,s.tW-s.W,(s.kW||0)-s.W))]));
+ $('#results').innerHTML=wid('Lebar jalan lurus',str)+wid('Lebar jalan tikungan',curv)+
+ tbl('Grade per segmen',`Kepmen maks 12% (di atas itu wajib ada kajian teknis). Batas teori/desain: ${P.gT}%. Tanda + berarti naik searah STA.`,['Segmen','Jarak datar (m)','Beda tinggi (m)','Grade (%)','Kepmen','Teori'],
+  seg.map(s=>[`${esc(s.a)} → ${esc(s.b)}`,fx(s.d),fx(s.dz),fx(s.gr),badge(s.k,'Perlu kajian'),badge(s.t)]))+
+ tbl('Cross slope (jalan lurus)',`Kepmen min ${P.cmin}%. Teori ${P.cmin}–${P.cmax}%. Nilai + berarti turun dari tengah ke tepi.`,['STA','Bentuk','Kiri (%)','Kanan (%)','Dipakai (%)','Kepmen','Teori'],
+  str.map(s=>[S(s),s.shape,fx(s.sl),fx(s.sr),fx(s.cf),badge(s.kC),badge(s.tC)]))+
+ tbl('Jari-jari tikungan',`R minimum = ${fx(res.Rmin)} m (terbesar dari R manuver ${fx(res.Rturn)} m dan R kecepatan ${fx(res.Rspeed)} m). Kepmen tidak memberi angka R: dinilai apakah R + superelevasi aktual mampu menahan gaya pada ${P.V} km/jam.`,['Tikungan','STA','R aktual (m)','R min (m)','Kepmen','AASHTO'],
+  curv.map(s=>[s.tk,S(s),fx(s.Rr),fx(res.Rmin),badge(s.kR),badge(s.tR)]))+
+ tbl('Superelevasi',`e perlu = V²/(127R) − f (kalau negatif, cukup 0). Maks ${P.emax}%. Kolom Kepmen di sini = cross fall permukaan min ${P.cmin}%. Nilai negatif = sisi luar lebih rendah (terbalik).`,['STA','Sisi luar','e aktual (%)','e perlu (%)','Beda tinggi perlu (cm)','Kepmen','AASHTO'],
+  curv.map(s=>[S(s),s.outer||'–',fx(s.e),fx(s.ereq==null?null:Math.max(0,s.ereq)),fx(s.ereq==null?null:Math.max(0,s.ereq)*s.W,0),badge(s.kC),badge(s.tE)]))+
+ tbl('Tanggul pengaman (safety berm)',`Kepmen min ¾ × diameter roda = ${fx(res.berm)} m di sisi luar badan jalan. Jalan tipe boxcut boleh tanpa tanggul (pilih "Tidak wajib"). AASHTO tidak dipakai untuk parameter ini.`,['STA','Kiri (m)','Kanan (m)','Sisi luar','Min (m)','Kepmen'],
+  sec.map(s=>[S(s),fx(s.r.bl),fx(s.r.br),{L:'Kiri',R:'Kanan',LR:'Keduanya',N:'Tidak wajib','':'Belum diisi'}[s.r.side||''],s.bermNA?'–':fx(res.berm),badge(s.bermOk)]));
+}
+function svg(w,h,inner,label){return`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${inner}</svg>`}
+const line=(p,c,w=2)=>`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${p.map(q=>q.join(',')).join(' ')}"/>`;
+const dot=(x,y,c,t)=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="var(--card)" stroke-width="2"><title>${esc(t)}</title></circle>`;
+const txt=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${esc(t)}</text>`;
+function xy(xs,ys,series,names,label){
+ if(!xs.length)return'<p class="mut">Belum ada data</p>';
+ const all=series.flat(),lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo||1)*.1;
+ const X=v=>55+(v-xs[0])/((xs.at(-1)-xs[0])||1)*830,Y=v=>190-(v-lo+pad)/(hi-lo+2*pad)*170;
+ let o='';for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;o+=`<line x1="55" x2="885" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+txt(48,Y(v)+4,v.toFixed(1),'end')}
+ series.forEach((s,j)=>{const c=j?'var(--s2)':'var(--s1)';o+=line(s.map((v,i)=>[X(xs[i]),Y(v)]),c)+s.map((v,i)=>dot(X(xs[i]),Y(v),c,`STA ${names[i]}: ${v.toFixed(2)} m`)).join('')});
+ xs.forEach((x,i)=>o+=txt(X(x),208,names[i]));
+ return svg(900,215,o,label);
+}
+const bad=s=>[s.kWok,s.tWok,s.kC,s.tC,s.tR,s.tE,s.kR,s.bermOk].includes(false);
+function graphs(){
+ const{sec,seg}=res;
+ let d=[0];seg.forEach(s=>d.push(d.at(-1)+s.d));
+ const names=sec.map(s=>s.r.sta);
+ $('#prof').innerHTML=xy(sec.length?d:[],0,[sec.map(s=>s.r.C[2])],names,'Profil elevasi');
+ $('#wid').innerHTML=xy(sec.length?d:[],0,[sec.map(s=>s.W),sec.map(s=>s.tW)],names,'Lebar aktual dan minimum');
+ if(!sec.length){$('#plan').innerHTML=$('#cross').innerHTML='<p class="mut">Belum ada data</p>';$('#pick').innerHTML='';return}
+ const pts=sec.flatMap(s=>[s.r.L,s.r.C,s.r.R]),ex=pts.map(p=>p[0]),ny=pts.map(p=>p[1]);
+ const x0=Math.min(...ex),y0=Math.min(...ny),dx=Math.max(...ex)-x0||1,dy=Math.max(...ny)-y0||1,k=Math.min(840/dx,380/dy);
+ const M=p=>[30+(p[0]-x0)*k,410-(p[1]-y0)*k];
+ $('#plan').innerHTML=svg(900,440,line(sec.map(s=>M(s.r.L)),'var(--s2)')+line(sec.map(s=>M(s.r.R)),'var(--s2)')+line(sec.map(s=>M(s.r.C)),'var(--s1)')+
+  sec.map(s=>{const[x,y]=M(s.r.C);return dot(x,y,bad(s)?'var(--no)':'var(--ok)',`STA ${s.r.sta}: ${bad(s)?'ada yang belum sesuai':'sesuai'}`)+txt(x+9,y-7,s.r.sta,'start')}).join(''),'Denah jalan');
+ const cur=$('#pick').value;
+ $('#pick').innerHTML=sec.map((s,i)=>`<option value="${i}">STA ${esc(s.r.sta)} (${s.tk?'tikungan':'lurus'})</option>`).join('');
+ if(cur&&+cur<sec.length)$('#pick').value=cur;
+ cross();
+}
+function cross(){
+ const s=res.sec[+$('#pick').value||0];if(!s)return;
+ const{L,C,R}=s.r,xs=[0,hd(L,C),hd(L,C)+hd(C,R)],zs=[L[2],C[2],R[2]],lo=Math.min(...zs),range=Math.max(Math.max(...zs)-lo,.2);
+ const X=v=>80+v/(xs[2]||1)*740,Y=v=>150-(v-lo)/range*90;
+ $('#cross').innerHTML=svg(900,200,line(xs.map((x,i)=>[X(x),Y(zs[i])]),'var(--s1)',3)+['Kiri','Tengah','Kanan'].map((n,i)=>dot(X(xs[i]),Y(zs[i]),'var(--s1)',n)+txt(X(xs[i]),Y(zs[i])-12,`${n} ${zs[i].toFixed(3)}`)).join('')+txt(450,185,`Lebar ${fx(s.W)} m · kiri ${fx(s.sl)}% · kanan ${fx(s.sr)}% (skala tegak diperbesar)`),'Penampang melintang');
+}
+$('#pick').onchange=cross;
+
+// UTM (WGS84) ke lintang/bujur
+function utm2ll(E,N,zone,hemi){
+ const a=6378137,f=1/298.257223563,k0=0.9996,e2=f*(2-f),ep=e2/(1-e2),e1=(1-Math.sqrt(1-e2))/(1+Math.sqrt(1-e2));
+ const x=E-500000,y=hemi==='S'?N-1e7:N,mu=y/k0/(a*(1-e2/4-3*e2**2/64-5*e2**3/256));
+ const p=mu+(3*e1/2-27*e1**3/32)*Math.sin(2*mu)+(21*e1**2/16-55*e1**4/32)*Math.sin(4*mu)+(151*e1**3/96)*Math.sin(6*mu)+(1097*e1**4/512)*Math.sin(8*mu);
+ const C=ep*Math.cos(p)**2,T=Math.tan(p)**2,q=1-e2*Math.sin(p)**2,Nr=a/Math.sqrt(q),Rr=a*(1-e2)/q**1.5,D=x/(Nr*k0);
+ const lat=p-(Nr*Math.tan(p)/Rr)*(D**2/2-(5+3*T+10*C-4*C**2-9*ep)*D**4/24+(61+90*T+298*C+45*T**2-252*ep-3*C**2)*D**6/720);
+ const lon=(D-(1+2*T+C)*D**3/6+(5-2*C+28*T-3*C**2+8*ep+24*T**2)*D**5/120)/Math.cos(p);
+ return[lat*180/Math.PI,(zone*6-183)+lon*180/Math.PI];
+}
+function geo(){
+ const z=+meta.zone;
+ if(!res.sec.length)return{err:'Belum ada STA dengan koordinat lengkap.'};
+ if(!(Number.isInteger(z)&&z>=1&&z<=60))return{err:'Isi zona UTM (1–60) di tools Observasi.'};
+ const okc=p=>p[0]>100000&&p[0]<900000&&p[1]>0&&p[1]<1e7;
+ if(!res.sec.every(s=>okc(s.r.L)&&okc(s.r.C)&&okc(s.r.R)))return{err:'Koordinat bukan format UTM, jadi tidak bisa ditaruh di peta (grid lokal tambang harus dikonversi ke UTM dulu). Denah tanpa peta ada di tools Grafik.'};
+ const ll=p=>utm2ll(p[0],p[1],z,meta.hemi);
+ return{pts:res.sec.map(s=>({s,L:ll(s.r.L),C:ll(s.r.C),R:ll(s.r.R)}))};
+}
+const online=!!window.claude,LF='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/';
+let map,layer,leaflet;
+function loadLeaflet(){return leaflet||=new Promise((ok,no)=>{
+ const c=document.createElement('link');c.rel='stylesheet';c.href=LF+'leaflet.min.css';document.head.append(c);
+ const j=document.createElement('script');j.src=LF+'leaflet.min.js';j.onload=ok;j.onerror=()=>{leaflet=null;j.remove();no()};document.head.append(j)})}
+async function showMap(){
+ const msg=$('#pmsg');
+ try{await loadLeaflet()}catch(e){msg.textContent='Peta butuh internet. Sambungkan lalu buka tools Peta lagi.';return}
+ if($('#t-peta').hidden)return;
+ if(!map){
+  map=L.map('map',{maxZoom:21});layer=L.featureGroup().addTo(map);
+  if(!online){
+   const esri=n=>L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${n}/MapServer/tile/{z}/{y}/{x}`,{maxZoom:21,maxNativeZoom:17,attribution:'Tiles © Esri, Maxar, Earthstar Geographics'});
+   const sat=esri('World_Imagery').addTo(map);L.control.layers({'Citra satelit':sat,'Peta jalan':esri('World_Street_Map')}).addTo(map);
+  }
+  L.control.scale({imperial:false}).addTo(map);
+ }
+ map.invalidateSize();layer.clearLayers();
+ const g=geo();
+ if(g.err){msg.textContent=g.err;map.setView([-2,117],4);return}
+ const line=(k,color,w)=>L.polyline(g.pts.map(p=>p[k]),{color,weight:w}).addTo(layer);
+ line('L','#f5c518',3);line('R','#f5c518',3);line('C','#2a78d6',3);
+ g.pts.forEach(p=>{const s=p.s;L.polyline([p.L,p.C,p.R],{color:'#8a8983',weight:1}).addTo(layer);
+  L.circleMarker(p.C,{radius:6,color:'#fff',weight:2,fillColor:bad(s)?'#d03b3b':'#0ca30c',fillOpacity:1}).addTo(layer)
+  .bindPopup(`<b>STA ${esc(s.r.sta)}</b> (${s.tk?'tikungan':'lurus'})<br>Lebar ${fx(s.W)} m (min ${fx(s.tW)} m)${s.tk?`<br>R ${fx(s.Rr)} m · e ${fx(s.e)}%`:`<br>Cross slope ${fx(s.cf)}%`}<br>${p.C[0].toFixed(6)}, ${p.C[1].toFixed(6)}`)});
+ map.fitBounds(layer.getBounds().pad(.15),{maxZoom:18});
+ msg.textContent=(online?'Halaman online tidak diizinkan memuat basemap, jadi di sini cuma bentuk jalannya. Buka versi file (.html) di browser untuk melihat citra satelit. ':'Citra satelit bisa lebih lama dari kondisi tambang sekarang. ')+`Posisi memakai UTM zona ${meta.zone}${meta.hemi}.`+(isDemo?' DATA CONTOH: lokasinya bukan lokasi lo.':'');
+}
+function kml(){
+ const g=geo();if(g.err){$('#pmsg').textContent=g.err;return}
+ const c=p=>`${p[1].toFixed(8)},${p[0].toFixed(8)},0`;
+ const ln=(n,k,col)=>`<Placemark><name>${n}</name><Style><LineStyle><color>${col}</color><width>3</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>${g.pts.map(p=>c(p[k])).join(' ')}</coordinates></LineString></Placemark>`;
+ const data=`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(meta.lok||'Jalan tambang')}</name>${ln('Tepi kiri','L','ff18c5f5')}${ln('As jalan','C','ffd6782a')}${ln('Tepi kanan','R','ff18c5f5')}${g.pts.map(p=>`<Placemark><name>STA ${esc(p.s.r.sta)}</name><Point><coordinates>${c(p.C)}</coordinates></Point></Placemark>`).join('')}</Document></kml>`;
+ dl?.save({filename:'jalan-tambang.kml',data}).catch(()=>{});
+}
+$('#kml').hidden=online;$('#kml').onclick=kml;
+const XL='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+let xlib;
+const loadXL=()=>xlib||=new Promise((ok,no)=>{const j=document.createElement('script');j.src=XL;j.onload=ok;j.onerror=()=>{xlib=null;j.remove();no()};document.head.append(j)});
+function canvas(w,h,title){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#3b1d8f';x.fillRect(0,0,w,44);x.fillStyle='#fff';x.font='bold 20px sans-serif';x.fillText(title,16,29);return[c,x]}
+function path(x,pts,color,w,dash=[]){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.strokeStyle=color;x.lineWidth=w;x.setLineDash(dash);x.stroke();x.setLineDash([])}
+function label(x,t,px,py,align='center',color='#333',font='13px sans-serif'){x.fillStyle=color;x.font=font;x.textAlign=align;x.fillText(t,px,py);x.textAlign='left'}
+// series: {name,color,v[],bar?}
+function chart(title,cats,series,unit){
+ const W=1100,H=420,[c,x]=canvas(W,H,title),all=series.flatMap(s=>s.v).filter(Number.isFinite);
+ if(!all.length){label(x,'Tidak ada data untuk grafik ini',W/2,H/2);return c}
+ const bars=series.some(s=>s.bar);let lo=Math.min(...all),hi=Math.max(...all);if(bars){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+ const pad=(hi-lo||1)*.12;hi+=pad;if(!bars||lo<0)lo-=pad;
+ const n=cats.length,X=i=>80+(i+.5)*(W-100)/n,Y=v=>340-(v-lo)/(hi-lo)*260;
+ for(let k=0;k<=5;k++){const v=lo+(hi-lo)*k/5;path(x,[[75,Y(v)],[W-20,Y(v)]],'#e5e3ee',1);label(x,v.toFixed(1),68,Y(v)+4,'right','#666')}
+ series.forEach(s=>{if(s.bar){const bw=Math.min(46,(W-100)/n*.6);s.v.forEach((v,i)=>{if(!Number.isFinite(v))return;x.fillStyle=s.colors?s.colors[i]:s.color;x.fillRect(X(i)-bw/2,Math.min(Y(v),Y(0)),bw,Math.abs(Y(v)-Y(0)));if(n<=20)label(x,v.toFixed(1),X(i),Math.min(Y(v),Y(0))-5)})}
+  else{const p=s.v.map((v,i)=>Number.isFinite(v)?[X(i),Y(v)]:null).filter(Boolean);path(x,p,s.color,3,s.dash);x.fillStyle=s.color;p.forEach(q=>{x.beginPath();x.arc(...q,4,0,7);x.fill()})}});
+ const step=Math.ceil(n/22);cats.forEach((t,i)=>{if(i%step===0)label(x,t,X(i),362)});
+ let lx=80;series.forEach(s=>{x.fillStyle=s.color;x.fillRect(lx,388,18,10);label(x,s.name,lx+24,398,'left');lx+=50+x.measureText(s.name).width});
+ label(x,unit,16,66,'left','#666');return c;
+}
+function crossGrid(res){
+ const cols=4,cw=275,ch=150,n=res.sec.length,[c,x]=canvas(cols*cw,44+Math.max(1,Math.ceil(n/cols))*ch,'Penampang melintang per STA (skala tegak diperbesar)');
+ res.sec.forEach((s,i)=>{const ox=(i%cols)*cw,oy=44+Math.floor(i/cols)*ch,{L,C,R}=s.r,xs=[0,hd(L,C),hd(L,C)+hd(C,R)],z=[L[2],C[2],R[2]],lo=Math.min(...z),rg=Math.max(Math.max(...z)-lo,.2);
+  const p=xs.map((v,k)=>[ox+30+v/(xs[2]||1)*(cw-60),oy+105-(z[k]-lo)/rg*55]);x.strokeStyle='#ddd';x.strokeRect(ox+5,oy+5,cw-10,ch-10);
+  path(x,p,bad(s)?'#c22f2f':'#12998a',3);p.forEach(q=>{x.fillStyle='#3b1d8f';x.beginPath();x.arc(...q,4,0,7);x.fill()});
+  label(x,`STA ${s.r.sta} (${s.tk?'tikungan':'lurus'})`,ox+cw/2,oy+25,'center','#111','bold 14px sans-serif');label(x,`Lebar ${fx(s.W)} m · kiri ${fx(s.sl,1)}% · kanan ${fx(s.sr,1)}%`,ox+cw/2,oy+132)});
+ return c;
+}
+const tile=(z,tx,ty)=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';const t=setTimeout(()=>ok(null),8000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);ok(null)};
+ i.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty}/${tx}`});
+async function mapImage(res,m){
+ const W=1100,H=700,[c,x]=canvas(W,H,'Peta jalan');if(!res.sec.length)return{c,note:'Tidak ada titik lengkap.'};
+ const z0=+m.zone,utm=Number.isInteger(z0)&&z0>=1&&z0<=60&&res.sec.every(s=>[s.r.L,s.r.C,s.r.R].every(p=>p[0]>100000&&p[0]<900000&&p[1]>0&&p[1]<1e7));
+ const Z=17,merc=p=>{const[lat,lon]=utm2ll(p[0],p[1],z0,m.hemi),q=Math.sin(lat*Math.PI/180),S=256*2**Z;return[(lon+180)/360*S,(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*S]};
+ const pr=utm?merc:p=>[p[0],-p[1]];
+ const pts=res.sec.map(s=>({s,L:pr(s.r.L),C:pr(s.r.C),R:pr(s.r.R)})),all=pts.flatMap(p=>[p.L,p.C,p.R]),ax=all.map(p=>p[0]),ay=all.map(p=>p[1]);
+ const cx=(Math.min(...ax)+Math.max(...ax))/2,cy=(Math.min(...ay)+Math.max(...ay))/2;
+ let k=Math.min((W-200)/(Math.max(...ax)-Math.min(...ax)||1),(H-200)/(Math.max(...ay)-Math.min(...ay)||1));if(utm)k=Math.min(k,4);
+ const T=p=>[W/2+(p[0]-cx)*k,(H+44)/2+(p[1]-cy)*k];
+ x.save();x.beginPath();x.rect(0,44,W,H-44);x.clip();x.fillStyle='#e9e6dc';x.fillRect(0,44,W,H-44);
+ let got=0,note;
+ if(utm&&!online){const x0=Math.floor((cx-W/2/k)/256),x1=Math.floor((cx+W/2/k)/256),y0=Math.floor((cy-H/2/k)/256),y1=Math.floor((cy+H/2/k)/256),jobs=[];
+  if((x1-x0+1)*(y1-y0+1)<=64)for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)jobs.push(tile(Z,i,j).then(img=>{if(img){got++;x.drawImage(img,...T([i*256,j*256]),256*k+1,256*k+1)}}));
+  await Promise.all(jobs)}
+ note=got?'Basemap: citra satelit (Tiles © Esri, Maxar, Earthstar Geographics). Citra bisa lebih lama dari kondisi sekarang.':!utm?'Tanpa basemap: koordinat bukan UTM atau zona belum benar.':online?'Tanpa basemap: halaman online tidak diizinkan memuat citra. Gunakan versi file atau Streamlit.':'Tanpa basemap: citra satelit gagal dimuat.';
+ const ln=(key,col,w)=>path(x,pts.map(p=>T(p[key])),col,w);ln('L','#f5c518',4);ln('R','#f5c518',4);ln('C','#2a78d6',4);
+ pts.forEach(p=>{path(x,[T(p.L),T(p.C),T(p.R)],'#777',1);const[px,py]=T(p.C);x.beginPath();x.arc(px,py,7,0,7);x.fillStyle=bad(p.s)?'#d03b3b':'#0ca30c';x.fill();x.lineWidth=2;x.strokeStyle='#fff';x.stroke();
+  x.fillStyle='#fff';x.fillRect(px+9,py-20,x.measureText(p.s.r.sta).width+10,16);label(x,p.s.r.sta,px+13,py-8,'left','#111')});
+ x.restore();x.fillStyle='#fffd';x.fillRect(0,H-26,W,26);label(x,note+(utm?` UTM ${m.zone}${m.hemi}.`:''),10,H-9,'left');
+ return{c,note};
+}
+const thin={style:'thin',color:{argb:'FFD5D2E3'}},fill=a=>({type:'pattern',pattern:'solid',fgColor:{argb:a}});
+function banner(ws,text,sub,span){ws.mergeCells(1,1,1,span);const c=ws.getCell(1,1);c.value=text;c.font={bold:true,size:16,color:{argb:'FFFFFFFF'}};c.fill=fill('FF3B1D8F');c.alignment={vertical:'middle',indent:1};ws.getRow(1).height=30;
+ ws.mergeCells(2,1,2,span);const d=ws.getCell(2,1);d.value=sub;d.font={italic:true,color:{argb:'FF55506B'}};d.fill=fill('FFFDEBD3')}
+function table(ws,title,head,body,color='FFC2367C'){
+ ws.addRow([]);const t=ws.addRow([title]);t.getCell(1).font={bold:true,size:13,color:{argb:color}};
+ const h=ws.addRow(head);h.eachCell(c=>{c.fill=fill(color);c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={wrapText:true,vertical:'middle',horizontal:'center'};c.border={top:thin,bottom:thin,left:thin,right:thin}});h.height=30;
+ (body.length?body:[['Tidak ada data']]).forEach((row,i)=>{const r=ws.addRow(row.map(v=>typeof v==='number'&&!Number.isFinite(v)?null:v??null));
+  r.eachCell({includeEmpty:true},(c,n)=>{if(n>head.length)return;c.border={top:thin,bottom:thin,left:thin,right:thin};c.alignment={horizontal:'center'};if(i%2)c.fill=fill('FFF5F3FB');
+   if(typeof c.value==='number'&&!Number.isInteger(c.value))c.numFmt='0.00';
+   if(c.value==='Sesuai'){c.fill=fill('FFDDF2D8');c.font={bold:true,color:{argb:'FF046004'}}}
+   if(c.value==='Belum'||c.value==='Perlu kajian'){c.fill=fill('FFFBDDDA');c.font={bold:true,color:{argb:'FFA91F1F'}}}})});
+}
+const st=(v,no='Belum')=>v==null?'–':v?'Sesuai':no;
+const widths=(ws,a)=>a.forEach((w,i)=>ws.getColumn(i+1).width=w);
+const setup=ws=>{ws.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}};
+async function buildWorkbook(items){
+ const wb=new ExcelJS.Workbook(),sum=wb.addWorksheet('Ringkasan',{properties:{tabColor:{argb:'FF3B1D8F'}}}),notes=[];
+ banner(sum,'Laporan Evaluasi Geometri Jalan Tambang',`Kepmen ESDM 1827 K/30/MEM/2018 dan teori AASHTO · dibuat ${tglTeks(today())}`,11);setup(sum);
+ const data=items.map(o=>({o,res:compute(revive(o.rows),o.P)}));
+ const head=['No','Hari/tanggal','Pengamat','Lokasi','STA',...PARAM];
+ const demo=o=>o.isDemo?' (DATA CONTOH)':'';
+ table(sum,'Sesuai Kepmen 1827 (jumlah sesuai dari jumlah dinilai)',head,data.map(({o,res},i)=>[i+1,tglTeks(o.meta.tgl)+demo(o),o.meta.obs||'Belum diisi',o.meta.lok||'–',res.sec.length,...ringkas(res).map(v=>v[0].replace('/',' dari '))]),'FF3B1D8F');
+ table(sum,'Sesuai teori / AASHTO',head,data.map(({o,res},i)=>[i+1,tglTeks(o.meta.tgl)+demo(o),o.meta.obs||'Belum diisi',o.meta.lok||'–',res.sec.length,...ringkas(res).map(v=>v[1].replace('/',' dari '))]),'FF12998A');
+ widths(sum,[6,34,18,20,7,16,18,18,19,16,18]);
+ for(let i=0;i<data.length;i++){
+  const{o,res}=data[i],n=i+1,m=o.meta,P2=o.P,sub=`${m.obs||'Pengamat belum diisi'} · ${tglTeks(m.tgl)} · ${m.lok||'Lokasi belum diisi'}${demo(o)}`;
+  const d=wb.addWorksheet(`${n} Data`,{properties:{tabColor:{argb:'FF2A78D6'}}});banner(d,`Data observasi ${n}`,sub,15);setup(d);
+  table(d,'Koordinat RTK (meter) dan tanggul',['STA','Tipe','Jalur','E kiri','N kiri','Z kiri','E tengah','N tengah','Z tengah','E kanan','N kanan','Z kanan','Tanggul kiri (m)','Tanggul kanan (m)','Sisi luar'],
+   revive(o.rows).map(r=>[r.sta,r.type==='T'?'Tikungan':'Lurus',r.n,...r.L,...r.C,...r.R,r.bl,r.br,{L:'Kiri',R:'Kanan',LR:'Keduanya',N:'Tidak wajib'}[r.side]||'Belum diisi']),'FF2559C9');
+  d.eachRow((row,k)=>{if(k>5)for(let c=4;c<=12;c++)row.getCell(c).numFmt='0.000'});
+  table(d,'Alat angkut dan parameter desain',['Parameter','Nilai'],PL.map(([k,t])=>[t,P2[k]===''?'Otomatis':P2[k]]),'FFA84A08');
+  table(d,'Sistem koordinat',['Zona UTM','Belahan bumi'],[[+m.zone||m.zone,m.hemi]],'FF12998A');
+  widths(d,[34,12,8,13,14,10,13,14,10,13,14,10,14,14,13]);d.views=[{state:'frozen',ySplit:2}];
+  const h=wb.addWorksheet(`${n} Hasil`,{properties:{tabColor:{argb:'FFC2367C'}}});banner(h,`Hasil pengolahan ${n}`,sub,9);setup(h);
+  const curv=res.sec.filter(s=>s.tk),str=res.sec.filter(s=>!s.tk);
+  const wid=(t,l,c)=>table(h,t,['STA','Jalur','Lebar aktual (m)','Min Kepmen (m)','Kepmen','Min AASHTO (m)','AASHTO','Perlu dilebarkan (m)'],l.map(s=>[s.r.sta,s.n,s.W,s.kW??'tidak diatur',st(s.kWok),s.tW,st(s.tWok),Math.max(0,s.tW-s.W,(s.kW||0)-s.W)]),c);
+  wid('Lebar jalan lurus',str,'FF2559C9');wid('Lebar jalan tikungan',curv,'FF3B1D8F');
+  table(h,'Grade per segmen',['Segmen','Jarak datar (m)','Beda tinggi (m)','Grade (%)','Kepmen','Teori'],res.seg.map(s=>[`${s.a} → ${s.b}`,s.d,s.dz,s.gr,st(s.k,'Perlu kajian'),st(s.t)]),'FFA84A08');
+  table(h,'Cross slope (jalan lurus)',['STA','Bentuk','Kiri (%)','Kanan (%)','Dipakai (%)','Kepmen','Teori'],str.map(s=>[s.r.sta,s.shape,s.sl,s.sr,s.cf,st(s.kC),st(s.tC)]),'FF0B7A6E');
+  table(h,'Jari-jari tikungan',['Tikungan','STA','R aktual (m)','R min (m)','Kepmen (tafsiran)','AASHTO'],curv.map(s=>[s.tk,s.r.sta,s.Rr,res.Rmin,st(s.kR),st(s.tR)]),'FF7A2FB0');
+  table(h,'Superelevasi',['STA','Sisi luar','e aktual (%)','e perlu (%)','Beda tinggi perlu (cm)','Cross fall Kepmen','AASHTO'],curv.map(s=>[s.r.sta,s.outer||'–',s.e,s.ereq==null?null:Math.max(0,s.ereq),s.ereq==null?null:Math.max(0,s.ereq)*s.W,st(s.kC),st(s.tE)]),'FFA8262F');
+  table(h,'Tanggul pengaman',['STA','Kiri (m)','Kanan (m)','Minimum (m)','Kepmen'],res.sec.map(s=>[s.r.sta,s.r.bl,s.r.br,s.bermNA?'tidak wajib':res.berm,st(s.bermOk)]),'FF3F6B12');
+  widths(h,[16,16,17,16,20,18,18,20,10]);h.views=[{state:'frozen',ySplit:2}];
+  const g=wb.addWorksheet(`${n} Grafik & Peta`,{properties:{tabColor:{argb:'FFE8751A'}}});banner(g,`Grafik dan peta ${n}`,sub,16);setup(g);
+  for(let c=1;c<=16;c++)g.getColumn(c).width=10;
+  const names=res.sec.map(s=>String(s.r.sta)),segs=res.seg.map(s=>`${s.a}-${s.b}`),map=await mapImage(res,m);notes.push(map.note);
+  const imgs=[map.c,
+   chart('Profil memanjang (elevasi as jalan)',names,[{name:'Elevasi as',color:'#2a78d6',v:res.sec.map(s=>s.r.C[2])}],'m'),
+   chart('Lebar jalan aktual vs minimum',names,[{name:'Aktual',color:'#2a78d6',v:res.sec.map(s=>s.W)},{name:'Min AASHTO',color:'#e8751a',v:res.sec.map(s=>s.tW),dash:[8,5]},{name:'Min Kepmen',color:'#7a2fb0',v:res.sec.map(s=>s.kW??NaN),dash:[2,4]}],'m'),
+   chart('Grade per segmen (nilai mutlak)',segs,[{name:'Grade (merah = lewat 12%)',color:'#12998a',bar:true,colors:res.seg.map(s=>s.k?'#12998a':'#d03b3b'),v:res.seg.map(s=>Math.abs(s.gr))},{name:'Batas Kepmen 12%',color:'#111',dash:[8,5],v:res.seg.map(()=>12)}],'%'),
+   chart('Cross slope (lurus) dan superelevasi (tikungan)',names,[{name:'Cross slope',color:'#2a78d6',bar:true,colors:res.sec.map(s=>s.tk?'#c2367c':'#2a78d6'),v:res.sec.map(s=>s.tk?s.e:s.cf??NaN)},{name:`Minimum ${P2.cmin}% (batang ungu-merah = superelevasi)`,color:'#c2367c',dash:[8,5],v:res.sec.map(()=>P2.cmin)}],'%'),
+   crossGrid(res)];
+  let row=3,no=0;for(const c of imgs){const w=no===0?900:no===5?1000:780,ht=Math.round(c.height*w/c.width);g.addImage(wb.addImage({base64:c.toDataURL('image/png'),extension:'png'}),{tl:{col:0,row},ext:{width:w,height:ht}});row+=Math.ceil(ht/20)+2;if([0,2,4].includes(no++))g.getRow(row).addPageBreak()}
+ }
+ const p=wb.addWorksheet('Rumus');banner(p,'Rumus dan catatan','Cek kembali dengan referensi yang disitasi sebelum dipakai di laporan',2);setup(p);
+ table(p,'Rumus',['Parameter','Rumus'],[['Lebar lurus','L = n·Wt + (n+1)(½·Wt)'],['Lebar tikungan','W = n(U+Fa+Fb+Z) + C ; C = Z = ½(U+Fa+Fb)'],['Grade','Δh / jarak datar × 100%'],['Cross slope','(Z tengah − Z tepi) / jarak datar × 100%'],['R minimum','terbesar dari V²/[127(e maks+f)] dan Wb/sin β'],['Superelevasi perlu','V²/(127R) − f'],['Faktor gesek otomatis','f = −0,00065V + 0,192 (literatur Indonesia)'],['Tanggul minimum','¾ × diameter roda terbesar']],'FF3B1D8F');
+ widths(p,[26,70]);p.eachRow((r,k)=>{if(k>5)r.getCell(2).alignment={horizontal:'left'}});
+ return{wb,notes};
+}
+$('#xlsx').onclick=async()=>{
+ const m=$('#xmsg'),btn=$('#xlsx');
+ const now={id:cur||'draft',...clean()};
+ let items=$('#scope').value==='one'?[now]:[...list];
+ if($('#scope').value==='all'){const i=items.findIndex(o=>o.id===now.id);if(i>=0)items[i]=now;else if(res.sec.length&&(!isDemo||!items.length))items.push(now)}
+ items=items.filter(o=>o.rows.length).sort((a,b)=>a.meta.tgl.localeCompare(b.meta.tgl));
+ if(!items.length){m.textContent='Belum ada data untuk diunduh.';return}
+ btn.disabled=true;m.textContent='Lagi nyusun Excel, grafik, dan peta…';
+ try{await loadXL();const{wb,notes}=await buildWorkbook(items);const buf=await wb.xlsx.writeBuffer();
+  const r=await dl.save({filename:`laporan-geometri-jalan-${today()}.xlsx`,data:new Blob([buf])});
+  m.textContent=`Jadi: ${items.length} observasi.`+(notes.some(n=>n.startsWith('Tanpa'))?' Sebagian peta tanpa citra satelit, lihat keterangan di bawah gambar peta.':'')}
+ catch(e){m.textContent=e?.code==='declined'?'Unduhan dibatalkan.':'Gagal membuat Excel. Cek koneksi internet lalu coba lagi.';console.warn(e)}
+ btn.disabled=false};
+function formulas(){
+ const f=(t,r,n)=>`<h3>${t}</h3><p><code>${r}</code></p><p class="mut">${n}</p>`;
+ $('#t-rumus').innerHTML=`<div class="card"><h2>Parameter Kepmen 1827 (Lampiran II, jalan tambang)</h2><div class="scroll"><table><tr><th>Parameter</th><th>Ketentuan</th></tr>
+ <tr><td>Lebar dua arah / satu arah</td><td>min 3,5 × / 2 × lebar alat angkut terbesar</td></tr><tr><td>Grade</td><td>maks 12%; lebih dari itu perlu kajian teknis</td></tr><tr><td>Cross fall</td><td>min 2%</td></tr><tr><td>Tanggul pengaman</td><td>min ¾ diameter roda terbesar, sisi luar</td></tr><tr><td>Tikungan</td><td>lebar, jari-jari dan superelevasi mampu menahan gaya semua kendaraan pada batas kecepatan</td></tr></table></div>
+ <p class="mut">Sumber: <a href="https://jdih.esdm.go.id/dokumen/download?id=Keputusan+Menteri+ESDM+Nomor+1827+K+30+MEM+2018.pdf">JDIH ESDM</a>. Ketentuan pemisah tikungan/persimpangan dan sudut pertigaan tidak dievaluasi di sini.</p></div>
+ <div class="card"><h2>Rumus yang dipakai</h2>`+
+ f('Lebar lurus (AASHTO)','L = n·Wt + (n+1)(½·Wt)','n = jumlah jalur, Wt = lebar alat. Untuk n = 1 dan 2 hasilnya sama dengan 2·Wt dan 3,5·Wt.')+
+ f('Lebar tikungan (metode AASHTO di literatur tambang)','W = n(U + Fa + Fb + Z) + C ;  C = Z = ½(U + Fa + Fb) ;  Fa = Ad·sin α ;  Fb = Ab·sin α',`Sekarang: Fa = ${fx(res.Fa)}, Fb = ${fx(res.Fb)}, C = Z = ${fx(res.C)} m.`)+
+ f('Grade','g = Δh / jarak datar × 100%','Δh dan jarak diambil antar titik tengah dua STA berurutan.')+
+ f('Cross slope','s = (Z tengah − Z tepi) / jarak datar × 100%','Cembung: dipakai sisi terkecil. Satu arah: |Z kanan − Z kiri| / lebar.')+
+ f('Jari-jari aktual','fitting lingkaran (least squares) pada titik tengah STA tikungan','Kalau tikungan cuma punya 1–2 STA, dipakai lingkaran 3 titik dengan STA tetangga.')+
+ f('Jari-jari minimum','R = V² / [127 (e maks + f)]   dan   R = Wb / sin β','Dipakai yang terbesar.')+
+ f('Superelevasi','e aktual = (Z luar − Z dalam) / lebar ;  e perlu = V²/(127R) − f',`f = ${res.f.toFixed(3)}. Otomatis: f = −0,00065V + 0,192 (rumus yang lazim di literatur Indonesia untuk V di bawah 80 km/jam, bukan dari Kepmen).`)+
+ f('Tanggul pengaman','t min = ¾ × diameter roda terbesar',`= ${fx(res.berm)} m.`)+
+ `<p class="mut">Cek sebelum dipakai di skripsi/laporan: batas grade teori (default 10%), cross slope maks 4% (20–40 mm/m) dan superelevasi maks (default 8%) harus disamakan dengan buku/SOP yang lo sitasi. Ubah di tools Observasi.</p></div>`;
+}
+function update(){
+ res=compute(rows,P);save();tiles();
+ $('#hari').textContent='Hari/tanggal: '+tglTeks(meta.tgl);
+ $('#ident').innerHTML=`<h2>Hasil observasi</h2><p>Pengamat: <b>${esc(meta.obs||'Belum diisi')}</b><br>Hari/tanggal: <b>${esc(tglTeks(meta.tgl))}</b><br>Lokasi: <b>${esc(meta.lok||'Belum diisi')}</b></p>`;results();graphs();formulas();
+ const b=$('#banner');b.hidden=!isDemo&&!res.skipped;
+ b.textContent=isDemo?'Sedang menampilkan DATA CONTOH (buatan, bukan hasil ukur). Impor data RTK lo di tools Observasi.':`${res.skipped} STA belum lengkap koordinatnya, tidak ikut dihitung. Segmen di sekitarnya tersambung melompati STA itu.`;
+}
+const TABS=[['input','Observasi'],['hasil','Data'],['rekap','Rekap'],['peta','Peta'],['lapor','📥 Unduh Laporan'],['graf','Grafik'],['rumus','Parameter & rumus']];
+$('#nav').innerHTML=TABS.map(([k,t])=>`<button data-t="${k}">${t}</button>`).join('');
+function tab(k){TABS.forEach(([a])=>{$('#t-'+a).hidden=a!==k;$(`[data-t="${a}"]`).setAttribute('aria-selected',a===k)})}
+$('#nav').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+$('#nav').addEventListener('click',e=>{if(e.target.dataset.t==='peta')showMap()});
+
+let dl=null;document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=true);
+const local={save:async({filename,data})=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([data]));l.download=filename;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)}};
+(window.claude?window.claude.use('downloads'):Promise.resolve(local)).then(d=>{dl=d;if(d)document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false)});
+const csv=a=>'﻿'+a.map(r=>r.map(c=>{c=String(c??'');if(/^[=+@]/.test(c))c="'"+c;return/[",;\n]/.test(c)?`"${c.replace(/"/g,'""')}"`:c}).join(',')).join('\n');
+const ident=()=>[['Pengamat',meta.obs],['Hari/tanggal',tglTeks(meta.tgl)],['Lokasi',meta.lok],[]];
+const out=(name,a)=>dl?.save({filename:name,data:csv(a)}).catch(()=>{});
+const v=x=>Number.isFinite(x)?x:'';
+$('#exd').onclick=()=>out('data-survey-jalan.csv',[['STA','Tipe','Jalur','E_kiri','N_kiri','Z_kiri','E_tengah','N_tengah','Z_tengah','E_kanan','N_kanan','Z_kanan','BermKiri','BermKanan','SisiBerm'],...rows.map(r=>[r.sta,r.type,r.n,...[...r.L,...r.C,...r.R].map(v),v(r.bl),v(r.br),r.side])]);
+$('#exr').onclick=()=>{const a=ident();document.querySelectorAll('#results .card').forEach(c=>{a.push([c.querySelector('h2').textContent]);c.querySelectorAll('tr').forEach(tr=>a.push([...tr.children].map(td=>td.textContent)));a.push([])});out('hasil-evaluasi-jalan.csv',a)};
+let zt;
+const fillM=()=>document.querySelectorAll('[data-m]').forEach(i=>i.value=meta[i.dataset.m]);
+document.querySelectorAll('[data-m]').forEach(i=>i.oninput=()=>{meta[i.dataset.m]=i.value;document.querySelectorAll(`[data-m="${i.dataset.m}"]`).forEach(o=>{if(o!==i)o.value=i.value});touch();update();if(!$('#t-peta').hidden){clearTimeout(zt);zt=setTimeout(showMap,400)}});
+function arm(b){if(b.dataset.armed)return true;const t=b.textContent;b.dataset.armed=1;b.textContent='Klik lagi';setTimeout(()=>{delete b.dataset.armed;b.textContent=t},3000);return false}
+const clean=()=>structuredClone({meta,P,rows,isDemo});
+function drawRekap(){
+ const sorted=[...list].sort((a,b)=>b.meta.tgl.localeCompare(a.meta.tgl));
+ $('#rekap').innerHTML=`<tr><th>Aksi</th><th>Hari/tanggal</th><th>Pengamat</th><th>Lokasi</th><th>STA</th>${PARAM.map(p=>`<th>${p}</th>`).join('')}</tr>`+(sorted.length?sorted.map(o=>{const r=compute(revive(o.rows),o.P);
+  return`<tr><td><button data-open="${esc(o.id)}">Buka</button> <button data-rm="${esc(o.id)}">Hapus</button></td><td>${esc(tglTeks(o.meta.tgl))}${o.isDemo?' <span class="b wn">CONTOH</span>':''}</td><td>${esc(o.meta.obs)}</td><td>${esc(o.meta.lok||'–')}</td><td>${r.sec.length}</td>${ringkas(r).map(x=>`<td>${x[0]}</td>`).join('')}</tr>`}).join(''):`<tr><td colspan="11">Belum ada observasi tersimpan. Isi di tools Observasi lalu klik Simpan ke Rekap.</td></tr>`);
+}
+$('#simpan').onclick=()=>{const m=$('#smsg');
+ if(!meta.obs.trim()||!meta.tgl){m.textContent='Isi nama pengamat dan tanggal dulu.';return}
+ if(!res.sec.length){m.textContent='Belum ada STA dengan koordinat lengkap.';return}
+ const id=cur||'o'+Date.now(),old=list,was=cur;
+ list=[...list.filter(o=>o.id!==id),{id,...clean()}];
+ if(!saveList()){list=old;cur=was;m.textContent='Gagal menyimpan: browser menolak penyimpanan. Unduh data (CSV) sebagai gantinya.';return}
+ cur=id;dirty=false;save();drawRekap();m.textContent=was?'Perubahan tersimpan di Rekap.':'Tersimpan di Rekap.'};
+function load(o){meta={obs:'',tgl:today(),lok:'',zone:'50',hemi:'S',...o.meta};P={...DEF,...o.P};rows=revive(structuredClone(o.rows));isDemo=!!o.isDemo;cur=o.id;dirty=false;fillM();fillP();drawEdit();update()}
+$('#baru').onclick=e=>{if(dirty&&!arm(e.target))return;meta={...meta,tgl:today(),lok:''};rows=[];isDemo=false;cur=null;dirty=false;fillM();drawEdit();update();$('#smsg').textContent='Form kosong siap diisi.'};
+$('#rekap').onclick=e=>{const{open,rm}=e.target.dataset;
+ if(open){const o=list.find(x=>x.id===open);if(!o||(dirty&&!arm(e.target)))return;load(o);tab('hasil')}
+ if(rm&&arm(e.target)){list=list.filter(x=>x.id!==rm);if(cur===rm){cur=null;dirty=true;save()}saveList();drawRekap()}};
+$('#rcsv').onclick=()=>{const a=[['Hari/tanggal','Pengamat','Lokasi','Jumlah STA',...PARAM.flatMap(p=>[p+' (Kepmen)',p+' (AASHTO/teori)']),'Data contoh']];
+ list.forEach(o=>{const r=compute(revive(o.rows),o.P);a.push([tglTeks(o.meta.tgl),o.meta.obs,o.meta.lok,r.sec.length,...ringkas(r).flat().map(v=>v==='–'?v:String(v).replace('/',' dari ')),o.isDemo?'ya':''])});out('rekap-observasi.csv',a)};
+$('#bak').onclick=()=>dl?.save({filename:'cadangan-observasi.json',data:JSON.stringify(list)}).catch(()=>{});
+$('#res-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const a=JSON.parse(await f.text());let n=0;
+  for(const o of a){if(!o||typeof o.id!=='string'||typeof o.meta?.tgl!=='string'||!o.P)continue;compute(revive(o.rows),o.P);if(!list.some(x=>x.id===o.id)){list.push(o);n++}}
+  $('#rmsg').textContent=saveList()?`${n} observasi dipulihkan.`:'Terbaca, tapi gagal disimpan di browser.';drawRekap()}
+ catch(err){$('#rmsg').textContent='File cadangan tidak bisa dibaca.'}e.target.value=''};
+let theme;try{theme=localStorage.getItem('geo-jalan-tema')}catch(e){}
+theme=theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const setTheme=t=>{theme=t;document.documentElement.dataset.theme=t;$('#theme').textContent=t==='dark'?'☀ Mode terang':'☾ Mode gelap'};
+setTheme(theme);
+$('#theme').onclick=()=>{setTheme(theme==='dark'?'light':'dark');try{localStorage.setItem('geo-jalan-tema',theme)}catch(e){}};
+fillM();fillP();drawEdit();update();drawRekap();tab('input');
+</script>
+</body>
+</html>
